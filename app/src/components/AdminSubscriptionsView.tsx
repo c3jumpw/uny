@@ -3,6 +3,7 @@ import { ImportClients } from "@/components/ImportClients";
 import { ExemptButton } from "@/components/ExemptButton";
 import { TrialButton } from "@/components/TrialButton";
 import { SystemeSyncButton } from "@/components/SystemeSyncButton";
+import { UnmatchedPayments, type UnmatchedRow } from "@/components/UnmatchedPayments";
 import { SIGNUP_TAG, CUSTOMER_TAG, PAID_TAGS } from "@/lib/systeme";
 import type { StatusMeta } from "@/lib/subscriptionStatus";
 
@@ -80,6 +81,8 @@ export function AdminSubscriptionsView({
   syncLog,
   systemeOn,
   sitesByOwner,
+  unmatched = [],
+  demo = false,
 }: {
   rows: AdminRow[];
   isSuperAdmin: boolean;
@@ -88,6 +91,10 @@ export function AdminSubscriptionsView({
   syncLog: SyncRow[];
   systemeOn: boolean;
   sitesByOwner: Record<string, number>;
+  /** Super admin: payments with no account yet. */
+  unmatched?: UnmatchedRow[];
+  /** Screenshot mode: buttons don't call the server. */
+  demo?: boolean;
 }) {
   return (
     <>
@@ -248,6 +255,8 @@ export function AdminSubscriptionsView({
           </tbody>
         </table>
       </div>
+
+      {isSuperAdmin ? <UnmatchedPayments rows={unmatched} demo={demo} /> : null}
 
       {isSuperAdmin ? <SystemePanel log={syncLog} configured={systemeOn} /> : null}
 

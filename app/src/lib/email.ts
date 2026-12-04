@@ -108,9 +108,16 @@ export type TemplateName =
   | "trial_ending_client"
   | "trial_ended_client"
   | "site_paused"
-  | "site_restored";
+  | "site_restored"
+  | "payment_unmatched_client"
+  | "payment_unmatched_admin";
 
 type Built = { subject: string; html: string };
+
+// For values that come from outside (webhook payloads).
+function esc(v: string | undefined): string {
+  return (v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
 
 export function buildTemplate(
   name: TemplateName,
@@ -157,6 +164,41 @@ export function buildTemplate(
           ctaUrl: vars.billingUrl || `${APP_URL}/dashboard`,
           footerNote:
             `If you think this is a mistake, email ${SUPPORT_EMAIL} and a human will look into it.`,
+        }),
+      };
+
+    case "payment_unmatched_client": {
+      const plan = vars.planName ? ` for the <strong style="color:#e8eef7;">${esc(vars.planName)}</strong> plan` : "";
+      const q = vars.plan === "basic" || vars.plan === "premium" ? `?plan=${vars.plan}` : "";
+      return {
+        subject: "Thanks for your payment — one step to open UnyBase",
+        html: shell({
+          heading: "Payment received. Now create your account.",
+          body: `<p style="margin:0 0 12px;">Thanks &mdash; we received your payment${plan}. There's no UnyBase account for this email address yet, so there's one quick step left.</p>
+                 <ol style="margin:0 0 12px;padding-left:20px;">
+                   <li style="margin-bottom:6px;">Create your account with <strong style="color:#e8eef7;">${esc(vars.email)}</strong> (the email you paid with).</li>
+                   <li style="margin-bottom:6px;">Confirm your email from the message we send you.</li>
+                   <li>Log in. Your payment is linked automatically and your dashboard opens.</li>
+                 </ol>
+                 <p style="margin:0;">Already have a UnyBase account under a different email? Just reply and tell us which one, and we'll link the payment to it.</p>`,
+          ctaLabel: "Create your account",
+          ctaUrl: `${APP_URL}/signup${q}`,
+        }),
+      };
+    }
+
+    case "payment_unmatched_admin":
+      return {
+        subject: `Payment with no matching account: ${vars.clientEmail ?? "unknown"}`,
+        html: shell({
+          heading: "A payment arrived for an email with no UnyBase account",
+          body: `<p style="margin:0 0 12px;"><strong style="color:#e8eef7;">${esc(vars.clientEmail) || "Unknown"}</strong> paid${
+            vars.planName ? ` (${esc(vars.planName)})` : ""
+          }, but no UnyBase account uses that email.</p>
+                 <p style="margin:0 0 12px;">We emailed them to create their account with that address; it links by itself when they do. If they already have an account under a different email, link the payment to it from <strong style="color:#e8eef7;">Subscriptions &rarr; Unmatched payments</strong>.</p>
+                 <p style="margin:0;">Nothing else happens until then.</p>`,
+          ctaLabel: "Open Unmatched payments",
+          ctaUrl: `${APP_URL}/admin#unmatched`,
         }),
       };
 

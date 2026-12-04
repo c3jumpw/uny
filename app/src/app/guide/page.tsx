@@ -689,7 +689,8 @@ Please reply with the item numbers as each one is done, and flag anything that n
                 <summary>I paid, but I&apos;m still on the plans page</summary>
                 <div>
                   Confirmation usually takes under a minute. Press <strong>I&apos;ve already paid — check now</strong>.
-                  If you paid with a different email address than your UnyBase login, write to{" "}
+                  If you paid before creating your account, it links as soon as you sign up and confirm the same
+                  email you paid with. If you paid with a different email address than your UnyBase login, write to{" "}
                   <a href={`mailto:${SUPPORT}`} style={{ color: "var(--sky)" }}>{SUPPORT}</a> and we&apos;ll link it.
                 </div>
               </details>

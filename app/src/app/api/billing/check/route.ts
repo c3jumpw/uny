@@ -3,12 +3,15 @@ import { createClient } from "@/lib/supabase/server";
 import { serviceClient, hasServiceRole } from "@/lib/supabase/service";
 import { contactPaidTag, planFromTags, systemeConfigured } from "@/lib/systeme";
 import { markPaid } from "@/lib/billing";
+import { claimWaitingPayments } from "@/lib/paymentMatching";
 import { getAccess } from "@/lib/access";
 
 // "I've already paid — check again".
 //
 // 1. Has the webhook already activated the account? Then done.
-// 2. Otherwise ask systeme.io whether this email's contact carries a
+// 2. Is a payment waiting under this email from before the account
+//    existed? Attach it.
+// 3. Otherwise ask systeme.io whether this email's contact carries a
 //    paid tag (pull check), and activate if it does.
 // The answer distinguishes "not paid yet" from "couldn't check", so
 // the page never tells someone who paid that they haven't.
@@ -22,6 +25,11 @@ export async function POST() {
   const access = await getAccess(supabase, user);
   if (access.status?.subscription_state === "active" || access.reason === "exempt") {
     return NextResponse.json({ paid: true, checked: true });
+  }
+
+  if (hasServiceRole()) {
+    const matched = await claimWaitingPayments(serviceClient(), user);
+    if (matched.applied === "paid") return NextResponse.json({ paid: true, checked: true });
   }
 
   if (!systemeConfigured() || !hasServiceRole()) {

@@ -621,6 +621,55 @@
    "commits": [
     "d1c0113"
    ]
+  },
+  {
+   "id": "2026-12-04-paid-before-signup",
+   "date": "2026-12-04",
+   "type": "fixed",
+   "area": "Plans and billing",
+   "audiences": [
+    "client"
+   ],
+   "title": "Paid before creating your account? It now links by itself",
+   "summary": "If you pay for UnyBase before creating your account, your workspace now opens as soon as you sign up and confirm the same email you paid with. Before, that payment could sit unclaimed until you contacted us.",
+   "details": [
+    "We also email you straight after paying if there's no account with that email yet, with a link to create one.",
+    "Paid with a different email than your account's? Reply to any UnyBase email and we'll link it for you."
+   ]
+  },
+  {
+   "id": "2026-12-04-admin-unmatched-payments",
+   "date": "2026-12-04",
+   "type": "new",
+   "area": "Admin",
+   "audiences": [
+    "super_admin"
+   ],
+   "title": "Unmatched payments on Subscriptions",
+   "summary": "Payments from emails that have no UnyBase account now wait in an Unmatched payments panel on Subscriptions, and you get an email when one arrives. Link one to the right account in a click, or dismiss a test sale.",
+   "details": [
+    "Each one links by itself if that email later signs up; the panel is for people who paid with a different email.",
+    "Linking and dismissing are recorded in Recent admin actions."
+   ],
+   "link": {
+    "href": "/admin#unmatched",
+    "label": "Open Unmatched payments"
+   },
+   "shot": "admin-unmatched",
+   "tourSteps": [
+    "a-unmatched"
+   ]
+  },
+  {
+   "id": "2026-12-04-webhook-event-matching",
+   "date": "2026-12-04",
+   "type": "fixed",
+   "area": "Billing",
+   "audiences": [
+    "internal"
+   ],
+   "title": "systeme.io webhook: shared event reading and exact processed flag",
+   "summary": "The webhook and payment matching now read systeme.io events through one module (src/lib/systemeEvents.ts), and the webhook marks the exact event row it handled as processed instead of the newest row of that type."
   }
  ]
 }

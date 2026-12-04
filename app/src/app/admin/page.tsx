@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getUserRole } from "@/lib/admin";
 import { computeStatus, sortByPriority } from "@/lib/subscriptionStatus";
 import { systemeConfigured } from "@/lib/systeme";
+import { classifyEvent, pricePlanLabel } from "@/lib/systemeEvents";
+import type { UnmatchedRow } from "@/components/UnmatchedPayments";
 import {
   AdminSubscriptionsView,
   type ActionRow,
@@ -44,6 +46,7 @@ export default async function AdminPage() {
     { data: actionsData },
     { data: syncData },
     { data: sitesData },
+    { data: unmatchedData },
   ] =
     await Promise.all([
       supabase.rpc("list_visible_users_for_admin"),
@@ -72,7 +75,36 @@ export default async function AdminPage() {
       isSuperAdmin
         ? supabase.from("licensed_sites").select("owner_id").eq("status_override", "auto").is("revoked_at", null)
         : Promise.resolve({ data: [] as { owner_id: string | null }[] }),
+      // Payments no account has claimed yet (super admins only by RLS).
+      isSuperAdmin
+        ? supabase
+            .from("subscription_events")
+            .select("id, event_type, customer_email, payload, received_at")
+            .is("user_id", null)
+            .eq("processed", false)
+            .order("received_at", { ascending: false })
+            .limit(40)
+        : Promise.resolve({ data: [] }),
     ]);
+  const unmatched: UnmatchedRow[] = [];
+  for (const e of (unmatchedData as Array<{
+    id: string;
+    event_type: string;
+    customer_email: string | null;
+    payload: unknown;
+    received_at: string;
+  }> | null) ?? []) {
+    const kind = classifyEvent(e.event_type, e.payload);
+    if (kind !== "paid" && kind !== "cancelled") continue;
+    unmatched.push({
+      id: e.id,
+      email: e.customer_email,
+      kind,
+      eventType: e.event_type,
+      planLabel: pricePlanLabel(e.payload),
+      receivedAt: e.received_at,
+    });
+  }
   const sitesByOwner = new Map<string, number>();
   for (const s of (sitesData as { owner_id: string | null }[] | null) ?? []) {
     if (s.owner_id) sitesByOwner.set(s.owner_id, (sitesByOwner.get(s.owner_id) ?? 0) + 1);
@@ -130,6 +162,7 @@ export default async function AdminPage() {
       syncLog={syncLog}
       systemeOn={systemeConfigured()}
       sitesByOwner={Object.fromEntries(sitesByOwner)}
+      unmatched={unmatched}
     />
   );
 }

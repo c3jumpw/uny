@@ -340,6 +340,27 @@ const SHOTS = [
     },
   },
   {
+    id: 'admin-unmatched', vw: 1280, url: '/guide/demo?shot=admin', vh: 2400,
+    act: async (p) => {
+      const row = p.locator('[data-guide=unmatched-panel] tbody tr', { hasText: 'accounts@harbourcafe.com' });
+      await row.getByRole('button', { name: 'Link to account' }).click();
+      await row.getByLabel('Their UnyBase account email').fill('owner@harbourcafe.com');
+    },
+    clip: async (p) => pad(await box(p.locator('[data-guide=unmatched-panel]')), 12),
+    marks: async (p) => {
+      const panel = p.locator('[data-guide=unmatched-panel]');
+      const first = panel.locator('tbody tr').first();
+      const second = panel.locator('tbody tr', { hasText: 'accounts@harbourcafe.com' });
+      return [
+        await box(panel.locator('[data-guide=unmatched-head]')),
+        union(await box(first.locator('td').nth(1)), await box(first.locator('td').nth(2))),
+        await box(first.getByRole('button', { name: 'Link to account' })),
+        await box(second.locator('form')),
+        await box(first.getByRole('button', { name: 'Dismiss' })),
+      ];
+    },
+  },
+  {
     id: 'admin-trial', vw: 1280, url: '/guide/demo?shot=admin', vh: 1100,
     act: async (p) => {
       const row = p.locator('[data-guide=admin-table] tbody tr', { hasText: 'sam@newbakery.co' });

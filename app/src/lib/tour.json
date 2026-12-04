@@ -1,6 +1,6 @@
 {
  "_comment": "The in-app getting-started tour (/dashboard/tour). Every page route in src/app must be covered by a step's routes or listed in exempt with a reason; every step's shot must exist with callout notes. scripts/check-guide.mjs enforces this on every build. When you ship a new screen or change one, add or update its step here and bump 'updated'.",
- "updated": "2026-11-20",
+ "updated": "2026-12-04",
  "tracks": [
   {
    "id": "client",
@@ -315,6 +315,18 @@
      "summary": "Check that customers are tagged in systeme.io, re-sync if needed, and see every admin action with its reason.",
      "routes": [],
      "added": "2026-11-18"
+    },
+    {
+     "id": "a-unmatched",
+     "shot": "admin-unmatched",
+     "title": "Payments with no account",
+     "summary": "When someone pays with an email that has no UnyBase account, it waits here. It links by itself when they sign up with that email; otherwise link it to their account.",
+     "routes": [],
+     "added": "2026-12-04",
+     "link": {
+      "href": "/admin#unmatched",
+      "label": "Open Unmatched payments"
+     }
     },
     {
      "id": "a-sites",

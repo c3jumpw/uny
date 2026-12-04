@@ -177,6 +177,16 @@
    "**Recent admin actions.** Every cutoff, restore, trial, exemption and client-site change, with who did it, when and why."
   ]
  },
+ "admin-unmatched": {
+  "alt": "The Unmatched payments panel listing two payments from emails with no UnyBase account, one of them being linked to an account by email.",
+  "items": [
+   "**Unmatched payments.** Payments systeme.io sent for an email that no UnyBase account uses yet. The payer is emailed to sign up with that email, and the payment links by itself when they do.",
+   "**Who paid, and for what.** The email used at checkout and the plan they bought.",
+   "**Link to account.** For someone who already has an account under a different email: attach the payment to it.",
+   "**Their account email.** Type the email they log in with and press Link. Their account turns active and they get the payment-confirmed email. It's recorded in Recent admin actions.",
+   "**Dismiss.** Set aside a test sale, or one refunded before anyone signed up. No account changes."
+  ]
+ },
  "admin-trial": {
   "alt": "The Start a manual trial dialog with quick lengths, an end date, an internal note and an email option.",
   "items": [

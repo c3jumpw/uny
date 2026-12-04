@@ -2,8 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sendNotification } from "@/lib/email";
 import { markPaid, markCancelled } from "@/lib/billing";
-import { PAID_TAGS } from "@/lib/systeme";
-import { inferPlanFromText } from "@/lib/plans";
+import { inferPlanFromText, planById } from "@/lib/plans";
+import {
+  classifyEvent,
+  normaliseEvent,
+  pickString,
+  pricePlanLabel,
+} from "@/lib/systemeEvents";
 
 // systeme.io webhook endpoint.
 //
@@ -29,71 +34,19 @@ import { inferPlanFromText } from "@/lib/plans";
 // Unknown event types are logged with processed=false so we can
 // grep for them later and expand the switch.
 //
-// User matching: by customer_email. If we cannot match (event
-// arrived before user signed up), user_id stays null on the events
-// row and status is left untouched.
+// User matching: by customer_email. If we cannot match (the person
+// paid before signing up, or with a different email), user_id stays
+// null on the events row and status is left untouched. A payment like
+// that emails the payer (create your account with this email) and the
+// super admins, and is attached later by src/lib/paymentMatching.ts:
+// automatically when that email signs up, or by a super admin on
+// Admin -> Subscriptions -> Unmatched payments.
 //
 // This endpoint uses the Supabase service role via SRK if
 // available, which bypasses RLS. If SRK is not set (early phase),
 // it falls back to the anon key — inserts still work because we've
 // added an insert policy for it below, but user matching won't
 // find auth.users. Prefer SRK.
-
-// Event names are normalised (lower-case, any separator -> ".") so
-// "NEW_SALE", "new-sale" and "new.sale" all match. systeme.io sends
-// different shapes depending on where the webhook is configured:
-//   - automation rule "send webhook" after a sale: type
-//     "customer.sale.completed", email at data.customer.email
-//   - Settings > Webhooks: "New sale", "Sale canceled",
-//     "Contact tag added", … (header X-Webhook-Event on some accounts)
-const PAID_EVENTS = new Set([
-  "payment.succeeded",
-  "invoice.paid",
-  "subscription.renewed",
-  "subscription.payment.succeeded",
-  "customer.sale.completed",
-  "sale.completed",
-  "new.sale",
-  "sale.new",
-  "order.completed",
-  "order.paid",
-]);
-const FAILED_EVENTS = new Set([
-  "payment.failed",
-  "invoice.failed",
-  "subscription.payment.failed",
-  "sale.payment.failed",
-  "customer.sale.failed",
-]);
-const CANCELLED_EVENTS = new Set([
-  "subscription.cancelled",
-  "subscription.canceled",
-  "customer.subscription.deleted",
-  "sale.canceled",
-  "sale.cancelled",
-  "customer.sale.canceled",
-  "customer.sale.cancelled",
-]);
-const TAG_ADDED_EVENTS = new Set(["contact.tag.added", "tag.added", "customer.tag.added"]);
-
-// Finds the price option name anywhere in the payload: any object
-// under a key that looks like a price plan / offer with a "name".
-// "UnyBase Premium - Yearly" is how plan and cycle reach us when both
-// options live on the same order form.
-function findPricePlanName(obj: unknown, depth = 0): string | null {
-  if (!obj || typeof obj !== "object" || depth > 6) return null;
-  for (const [k, v] of Object.entries(obj as Record<string, unknown>)) {
-    if (/price.?plan|offer/i.test(k) && v && typeof v === "object") {
-      const name = (v as Record<string, unknown>).name;
-      if (typeof name === "string" && name.trim()) return name;
-    }
-  }
-  for (const v of Object.values(obj as Record<string, unknown>)) {
-    const hit = findPricePlanName(v, depth + 1);
-    if (hit) return hit;
-  }
-  return null;
-}
 
 // Event name from any request header that carries one.
 function eventFromHeaders(req: NextRequest): string | null {
@@ -112,12 +65,11 @@ function hasOrderData(obj: unknown): boolean {
   );
 }
 
-function normaliseEvent(raw: string): string {
-  return raw
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ".")
-    .replace(/^\.|\.$/g, "");
+function superAdmins(): string[] {
+  return (process.env.SUPER_ADMIN_EMAILS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
 function getServiceClient() {
@@ -128,24 +80,6 @@ function getServiceClient() {
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-}
-
-function pickString(obj: unknown, ...paths: string[][]): string | null {
-  if (!obj || typeof obj !== "object") return null;
-  for (const path of paths) {
-    let cur: unknown = obj;
-    let ok = true;
-    for (const seg of path) {
-      if (cur && typeof cur === "object" && seg in cur) {
-        cur = (cur as Record<string, unknown>)[seg];
-      } else {
-        ok = false;
-        break;
-      }
-    }
-    if (ok && typeof cur === "string" && cur.length > 0) return cur;
-  }
-  return null;
 }
 
 export async function POST(req: NextRequest) {
@@ -180,14 +114,8 @@ export async function POST(req: NextRequest) {
     ["data", "email"],
     ["email"]
   );
-  const tagName = pickString(payload, ["data", "tag", "name"], ["tag", "name"], ["data", "tag_name"]);
-  const pricePlanName =
-    findPricePlanName(payload) ?? pickString(payload, ["data", "funnel_step", "name"], ["funnel_step", "name"]);
-  // "Contact tag added" with a paid tag counts as a payment: that is
-  // what a systeme.io rule "New sale -> add tag unybase-customer" sends.
-  const isPaidTag =
-    TAG_ADDED_EVENTS.has(eventType) &&
-    Boolean(tagName && PAID_TAGS.map((t) => t.toLowerCase()).includes(tagName.toLowerCase()));
+  const pricePlanName = pricePlanLabel(payload);
+  const kind = classifyEvent(eventType, payload);
   const customerId = pickString(
     payload,
     ["data", "customer", "id"],
@@ -215,7 +143,7 @@ export async function POST(req: NextRequest) {
     if (typeof matchedId === "string") userId = matchedId;
   }
 
-  const { error: insertError } = await supabase
+  const { data: inserted, error: insertError } = await supabase
     .from("subscription_events")
     .insert({
       user_id: userId,
@@ -225,14 +153,18 @@ export async function POST(req: NextRequest) {
       systeme_subscription_id: subscriptionId,
       payload: payload as object,
       processed: false,
-    });
+    })
+    .select("id")
+    .single();
   if (insertError) {
     console.error("[systeme webhook] event log insert failed", insertError);
   }
+  const eventId = (inserted as { id: string } | null)?.id ?? null;
+  const now = new Date().toISOString();
+  const day = now.slice(0, 10);
 
   if (userId) {
-    const now = new Date().toISOString();
-    if (PAID_EVENTS.has(eventType) || isPaidTag) {
+    if (kind === "paid") {
       const inferred = inferPlanFromText(pricePlanName);
       await markPaid(supabase, {
         userId,
@@ -241,7 +173,7 @@ export async function POST(req: NextRequest) {
         cycle: inferred.cycle,
         source: "webhook",
       });
-    } else if (FAILED_EVENTS.has(eventType)) {
+    } else if (kind === "failed") {
       await supabase
         .from("subscription_status")
         .update({
@@ -272,7 +204,6 @@ export async function POST(req: NextRequest) {
         (exemptRow as { billing_exempt: boolean } | null)?.billing_exempt
       );
 
-      const day = now.slice(0, 10);
       if (customerEmail && !isExempt) {
         await sendNotification({
           to: customerEmail,
@@ -282,11 +213,7 @@ export async function POST(req: NextRequest) {
           metadata: { eventType },
         });
       }
-      const adminList = (process.env.SUPER_ADMIN_EMAILS || "")
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-      for (const adminEmail of isExempt ? [] : adminList) {
+      for (const adminEmail of isExempt ? [] : superAdmins()) {
         await sendNotification({
           to: adminEmail,
           template: "payment_failed_admin",
@@ -295,22 +222,34 @@ export async function POST(req: NextRequest) {
           metadata: { eventType },
         });
       }
-    } else if (CANCELLED_EVENTS.has(eventType)) {
+    } else if (kind === "cancelled") {
       await markCancelled(supabase, { userId, email: customerEmail });
     }
-    if (
-      PAID_EVENTS.has(eventType) ||
-      isPaidTag ||
-      FAILED_EVENTS.has(eventType) ||
-      CANCELLED_EVENTS.has(eventType)
-    ) {
-      await supabase
-        .from("subscription_events")
-        .update({ processed: true })
-        .eq("user_id", userId)
-        .eq("event_type", eventType)
-        .order("received_at", { ascending: false })
-        .limit(1);
+    if (kind !== "other" && eventId) {
+      await supabase.from("subscription_events").update({ processed: true }).eq("id", eventId);
+    }
+  } else if (kind === "paid" && customerEmail) {
+    // Paid, but no account has this email. Tell the payer how to get
+    // in (sign up with this same email and it links by itself), and
+    // tell the super admins in case they used a different email.
+    const inferred = inferPlanFromText(pricePlanName);
+    const planName = inferred.plan ? planById(inferred.plan)?.name ?? "" : "";
+    const who = customerEmail.trim().toLowerCase();
+    await sendNotification({
+      to: customerEmail,
+      template: "payment_unmatched_client",
+      vars: { email: customerEmail, planName, plan: inferred.plan ?? "" },
+      dedupeKey: `payment_unmatched_client:${who}:${day}`,
+      metadata: { eventType, eventId },
+    });
+    for (const adminEmail of superAdmins()) {
+      await sendNotification({
+        to: adminEmail,
+        template: "payment_unmatched_admin",
+        vars: { clientEmail: customerEmail, planName: pricePlanName ?? planName },
+        dedupeKey: `payment_unmatched_admin:${adminEmail}:${who}:${day}`,
+        metadata: { eventType, eventId },
+      });
     }
   }
 

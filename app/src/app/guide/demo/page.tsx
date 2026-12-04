@@ -20,6 +20,7 @@ import { PLANS } from "@/lib/plans";
 import type { Integration } from "@/lib/integrations";
 import { AdminTabs } from "@/components/AdminTabs";
 import { AdminSubscriptionsView, type AdminRow, type ActionRow, type SyncRow } from "@/components/AdminSubscriptionsView";
+import type { UnmatchedRow } from "@/components/UnmatchedPayments";
 import { SitesClient, type SiteView } from "@/components/SitesClient";
 import { computeStatus, sortByPriority, type StatusRow } from "@/lib/subscriptionStatus";
 import { BUILDER_PROMPT, BUILDER_PROMPT_VERSION } from "@/lib/builderPrompt";
@@ -298,6 +299,12 @@ const SYNC_LOG: SyncRow[] = [
   { id: "s3", email: "marco@marcoscatering.com", action: "tag:unybase-signup", ok: false, status_code: 404, detail: "Contact not found in systeme.io yet", created_at: at(-4.1) },
 ];
 
+// Payments systeme.io sent for emails with no UnyBase account yet.
+const UNMATCHED: UnmatchedRow[] = [
+  { id: "um1", email: "dana.k.designs@gmail.com", kind: "paid", eventType: "new.sale", planLabel: "UnyBase Premium - Yearly", receivedAt: at(-0.15) },
+  { id: "um2", email: "accounts@harbourcafe.com", kind: "paid", eventType: "new.sale", planLabel: "UnyBase Basic - Monthly", receivedAt: at(-1.6) },
+];
+
 const SITES: SiteView[] = [
   { id: "1", siteName: "Joe's Tires booking app", clientName: "Joe's Tires", domain: "book.joestires.com", notes: "Monthly retainer", keyPrefix: "unyl_3f9a2c7", mode: "paused", overrideReason: "Invoice 1042 unpaid after reminders", overrideSetAt: at(-0.05), createdAt: at(-40), lastCheckedAt: at(-0.0005), lastCheckOrigin: "book.joestires.com", keyRotatedAt: null, retiredAt: null, state: "paused", ownerEmail: "owner@joestires.com", account: { label: "21d lapsed — cutoff recommended", color: "#ffb3b3", bg: "rgba(180,30,30,.35)", hint: "" } },
   { id: "2", siteName: "Bright Smile patient portal", clientName: "Bright Smile Dental", domain: "portal.brightsmile.com", notes: null, keyPrefix: "unyl_81bd04e", mode: "auto", overrideReason: null, overrideSetAt: null, createdAt: at(-20), lastCheckedAt: at(-0.0014), lastCheckOrigin: "https://portal.brightsmile.com", keyRotatedAt: null, retiredAt: null, state: "grace", ownerEmail: "admin@brightsmile.com", account: { label: "2d lapsed — grace period", color: "#ffd76a", bg: "rgba(200,170,50,.15)", hint: "" } },
@@ -356,6 +363,8 @@ export default async function GuidePreview({
           syncLog={SYNC_LOG}
           systemeOn
           sitesByOwner={{ "u-joes": 1, "u-bright": 1 }}
+          unmatched={tech ? [] : UNMATCHED}
+          demo
         />
       </Shell>
     );

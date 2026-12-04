@@ -4,6 +4,7 @@ import { serviceClient, hasServiceRole } from "@/lib/supabase/service";
 import { getAccess } from "@/lib/access";
 import { contactPaidTag, planFromTags, systemeConfigured } from "@/lib/systeme";
 import { markPaid } from "@/lib/billing";
+import { claimWaitingPayments } from "@/lib/paymentMatching";
 import {
   PLANS,
   checkoutUrl,
@@ -32,6 +33,13 @@ export default async function PlansPage({
   const access = await getAccess(supabase, user);
   // Admins can preview the page; people on a trial can pay early.
   if (access.allowed && access.reason !== "admin" && access.reason !== "trial") redirect("/dashboard");
+
+  // A payment that arrived before this account existed (paid first,
+  // signed up after) is waiting under this email: attach it.
+  if ((!access.allowed || access.reason === "trial") && hasServiceRole()) {
+    const matched = await claimWaitingPayments(serviceClient(), user);
+    if (matched.applied === "paid") redirect("/dashboard?welcome=1");
+  }
 
   // Payment may have landed without a webhook. Ask systeme.io once on
   // the way in so a paying customer never sits on this page.
