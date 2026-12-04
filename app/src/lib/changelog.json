@@ -711,6 +711,38 @@
    "tourSteps": [
     "c-cancel"
    ]
+  },
+  {
+   "id": "2026-12-04-systeme-billing-sync",
+   "date": "2026-12-04",
+   "type": "new",
+   "area": "Billing",
+   "audiences": [
+    "super_admin"
+   ],
+   "title": "Billing status read from systeme.io every night",
+   "summary": "UnyBase now reads each customer's UnyBase subscription in systeme.io every night and on the plan page: a running subscription means active, a failed charge means a payment problem, an ended one means cancelled. Renewals and failed payments no longer need a webhook to show up.",
+   "details": [
+    "Failed charges come from a systeme.io rule on each UnyBase order form: Subscription payment failed -> add tag unybase-payment-failed.",
+    "A lapsed account goes back to active once its subscription has run 7 days without another failed charge.",
+    "The Subscriptions page button is now Sync with systeme.io and runs the same check for everyone on demand."
+   ],
+   "link": {
+    "href": "/admin",
+    "label": "Open Subscriptions"
+   },
+   "shot": "admin-audit"
+  },
+  {
+   "id": "2026-12-04-payment-problem-emails",
+   "date": "2026-12-04",
+   "type": "improved",
+   "area": "Plans and billing",
+   "audiences": [
+    "client"
+   ],
+   "title": "We'll tell you if a renewal payment fails",
+   "summary": "If your monthly or yearly payment doesn't go through, UnyBase now emails you so you can update your card before anything is affected. Nothing is switched off because of it."
   }
  ]
 }

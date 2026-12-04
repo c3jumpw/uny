@@ -177,11 +177,11 @@
   ]
  },
  "admin-audit": {
-  "alt": "The systeme.io segments panel with its Sync tags now button and sync log, above the Recent admin actions table.",
+  "alt": "The systeme.io panel with its Sync with systeme.io button and sync log, above the Recent admin actions table.",
   "items": [
-   "**systeme.io segments.** Signups get the signup tag and paying customers the customer tag. This line says whether the connection is set up.",
-   "**Sync tags now.** Re-checks every account against systeme.io and adds any missing tags. Safe to run any time.",
-   "**Sync log.** Each tagging attempt, its result, and the error if one failed.",
+   "**systeme.io.** Every night UnyBase reads each customer's UnyBase subscription in systeme.io: running means active, a failed charge means a payment problem, ended means cancelled. Signups and customers are tagged too.",
+   "**Sync with systeme.io.** Runs the same check for everyone now and shows what changed. Safe to run any time.",
+   "**Sync log.** Each check and tag change, its result, and the error if one failed.",
    "**Recent admin actions.** Every cutoff, restore, trial, exemption and client-site change, with who did it, when and why."
   ]
  },

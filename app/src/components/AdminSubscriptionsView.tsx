@@ -4,8 +4,8 @@ import { ExemptButton } from "@/components/ExemptButton";
 import { TrialButton } from "@/components/TrialButton";
 import { SystemeSyncButton } from "@/components/SystemeSyncButton";
 import { UnmatchedPayments, type UnmatchedRow } from "@/components/UnmatchedPayments";
-import { SIGNUP_TAG, CUSTOMER_TAG, PAID_TAGS } from "@/lib/systeme";
-import type { StatusMeta } from "@/lib/subscriptionStatus";
+import { SIGNUP_TAG, CUSTOMER_TAG, FAILED_TAG } from "@/lib/systeme";
+import { CANCEL_ACCESS_DAYS, type StatusMeta } from "@/lib/subscriptionStatus";
 
 // The Subscriptions admin screen, given its data. /admin fetches and
 // passes real rows; the tour's demo workspace (/guide/demo) passes
@@ -395,13 +395,14 @@ function SystemePanel({ log, configured }: { log: SyncRow[]; configured: boolean
     <div className="card" data-guide="systeme-panel" style={{ marginBottom: 24 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 10 }}>
         <div>
-          <div style={{ fontWeight: 600 }}>systeme.io segments</div>
-          <div style={{ fontSize: "0.82rem", color: "var(--paper-dim)" }}>
+          <div style={{ fontWeight: 600 }}>systeme.io</div>
+          <div style={{ fontSize: "0.82rem", color: "var(--paper-dim)", maxWidth: 760 }}>
             {configured ? (
               <>
-                Signups get <code>{SIGNUP_TAG}</code>; paying customers get <code>{CUSTOMER_TAG}</code> (and
-                lose the signup tag). Payment is confirmed by the webhook, or by finding{" "}
-                <code>{PAID_TAGS.join(", ")}</code> on the contact.
+                Every night UnyBase reads each customer&apos;s UnyBase subscription in systeme.io: running
+                means active, a failed charge (tag <code>{FAILED_TAG}</code>) means a payment problem, ended means
+                cancelled with {CANCEL_ACCESS_DAYS} days&apos; access. Signups get <code>{SIGNUP_TAG}</code>, paying
+                customers <code>{CUSTOMER_TAG}</code>.
               </>
             ) : (
               <>

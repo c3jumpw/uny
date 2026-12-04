@@ -8,10 +8,18 @@ import {
   type AuthScheme,
 } from "@/lib/integrations";
 import { sendNotification } from "@/lib/email";
+import { getUserRole } from "@/lib/admin";
+import { systemeConfigured } from "@/lib/systeme";
+import { syncAccountWithSysteme } from "@/lib/systemeSync";
 
 // Nightly sweep. This is the piece that makes the rest of the
 // system work unattended:
 //
+//   0. Reads every customer's UnyBase subscription in systeme.io and
+//      brings the account in line (src/lib/systemeSync.ts): running ->
+//      active, failed charge -> lapsed, ended -> cancelled with the
+//      access window. systeme.io sends no webhook for renewals or
+//      failed payments, so this is where those are seen.
 //   1. Re-checks every integration's health, so a credential that
 //      dies at 3am is flagged by morning instead of at the next
 //      time someone happens to click "Check all".
@@ -79,8 +87,44 @@ export async function GET(req: NextRequest) {
     signup_nudges: 0,
     confirm_reminders: 0,
     trial_alerts: 0,
+    billing_synced: 0,
+    billing_changes: [] as string[],
     errors: [] as string[],
   };
+
+  // ---------------------------------------------------------------
+  // 0. Billing state from systeme.io
+  // ---------------------------------------------------------------
+  if (systemeConfigured()) {
+    try {
+      const started = Date.now();
+      const { data } = await supabase
+        .from("subscription_status")
+        .select("user_id, subscription_state, last_payment_failed_at, billing_exempt")
+        .eq("billing_exempt", false);
+      for (const row of (data as Array<{
+        user_id: string;
+        subscription_state: string;
+        last_payment_failed_at: string | null;
+        billing_exempt: boolean | null;
+      }> | null) ?? []) {
+        // Leave most of the run for the other steps.
+        if (Date.now() - started > 120_000) {
+          summary.errors.push("billing sync: stopped early (time budget)");
+          break;
+        }
+        const { data: info } = await supabase.rpc("auth_user_summary", { p_user: row.user_id });
+        const who = ((info as Array<{ email: string | null; email_confirmed_at: string | null }> | null) ?? [])[0];
+        if (!who?.email || !who.email_confirmed_at || getUserRole(who.email) !== "client") continue;
+        const r = await syncAccountWithSysteme(supabase, { userId: row.user_id, email: who.email, row });
+        summary.billing_synced += 1;
+        if (r.action !== "none" && r.action !== "unchecked") summary.billing_changes.push(`${who.email}: ${r.action}`);
+        if (r.action === "unchecked") summary.errors.push(`billing sync ${who.email}: ${r.detail ?? "unchecked"}`);
+      }
+    } catch (e) {
+      summary.errors.push(`billing sync: ${e instanceof Error ? e.message : "unknown"}`);
+    }
+  }
 
   // ---------------------------------------------------------------
   // 1 & 2. Integration health + expiry

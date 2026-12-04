@@ -171,3 +171,49 @@ export async function markCancelled(
   }
   return { accessUntil };
 }
+
+// A failed subscription payment (systeme.io webhook, or the
+// "Subscription payment failed" rule's tag found by the sync). The
+// account goes to lapsed, which starts the admin ladder (grace,
+// warning, escalated, cutoff recommended) from last_payment_failed_at.
+// Nothing is switched off: the client keeps the dashboard and a human
+// decides. Two emails, each at most once a day: a low-key heads-up to
+// the client and an alert to every super admin. Exempt workspaces have
+// no billing relationship, so nothing is sent for them.
+export async function markPaymentFailed(
+  service: SupabaseClient,
+  opts: { userId: string; email: string | null; eventType?: string }
+): Promise<void> {
+  const now = new Date().toISOString();
+  await service
+    .from("subscription_status")
+    .update({ subscription_state: "lapsed", last_payment_failed_at: now, updated_at: now })
+    .eq("user_id", opts.userId);
+
+  const { data: exemptRow } = await service
+    .from("subscription_status")
+    .select("billing_exempt")
+    .eq("user_id", opts.userId)
+    .maybeSingle();
+  if ((exemptRow as { billing_exempt?: boolean } | null)?.billing_exempt) return;
+
+  const day = now.slice(0, 10);
+  if (opts.email) {
+    await sendNotification({
+      to: opts.email,
+      toUserId: opts.userId,
+      template: "payment_failed_client",
+      dedupeKey: `payment_failed_client:${opts.userId}:${day}`,
+      metadata: { eventType: opts.eventType ?? null },
+    });
+  }
+  for (const admin of (process.env.SUPER_ADMIN_EMAILS || "").split(",").map((x) => x.trim()).filter(Boolean)) {
+    await sendNotification({
+      to: admin,
+      template: "payment_failed_admin",
+      vars: { clientEmail: opts.email ?? "unknown" },
+      dedupeKey: `payment_failed_admin:${admin}:${opts.userId}:${day}`,
+      metadata: { eventType: opts.eventType ?? null },
+    });
+  }
+}

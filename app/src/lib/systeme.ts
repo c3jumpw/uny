@@ -20,6 +20,10 @@ import { serviceClient, hasServiceRole } from "@/lib/supabase/service";
 //   POST   /tags {name}                 create tag
 //   POST   /contacts/{id}/tags {tagId}  add tag
 //   DELETE /contacts/{id}/tags/{tagId}  remove tag
+//   GET    /payment/subscriptions?contact={id}  a contact's subscriptions
+//          (status: active, cancelled, completed, in_charge, incomplete,
+//          incomplete_expired; an active one with cancelledAt set is
+//          cancelled at the end of its paid period)
 // Official docs could not be fetched while building this, so the
 // client is defensive: exact email matching, tolerant parsing, and
 // every call is written to public.systeme_sync_log.
@@ -31,6 +35,13 @@ const BASE = (process.env.SYSTEME_API_BASE || "https://api.systeme.io/api").repl
 export const SIGNUP_TAG = process.env.SYSTEME_SIGNUP_TAG || "unybase-signup";
 export const CUSTOMER_TAG = process.env.SYSTEME_CUSTOMER_TAG || "unybase-customer";
 export const CANCELLED_TAG = process.env.SYSTEME_CANCELLED_TAG || "unybase-cancelled";
+// Added by a systeme.io rule "Subscription payment failed -> add tag"
+// on each UnyBase order form; the sync reads it, acts, and removes it so
+// the next failure adds it again.
+export const FAILED_TAG = process.env.SYSTEME_FAILED_TAG || "unybase-payment-failed";
+// Which systeme.io subscriptions are UnyBase ones (the same contact can
+// pay for other Unywebs products): price plan names containing this.
+const PLAN_NAME_MATCH = (process.env.SYSTEME_PLAN_MATCH || "unybase").toLowerCase();
 // Plan and billing-cycle segments, added from the payment details the
 // webhook carries (systeme.io has no automation-rule condition for the
 // price option chosen on a shared order form, so the app does it).
@@ -268,4 +279,65 @@ export function planFromTags(tags: string[] | undefined): "basic" | "premium" | 
   if (t.includes(PLAN_TAGS.premium.toLowerCase())) return "premium";
   if (t.includes(PLAN_TAGS.basic.toLowerCase())) return "basic";
   return null;
+}
+
+
+export type SystemeSubscription = {
+  id: string;
+  status: string;
+  createdAt: string | null;
+  cancelledAt: string | null;
+  planName: string | null;
+};
+
+/**
+ * A contact's tags and its UnyBase subscriptions, straight from
+ * systeme.io. `checked` is false when systeme.io couldn't be asked, so
+ * callers never act on a missing answer.
+ */
+export async function contactBilling(
+  email: string,
+  userId?: string | null
+): Promise<{
+  checked: boolean;
+  contactId: string | null;
+  tags: string[];
+  subscriptions: SystemeSubscription[];
+  detail?: string;
+}> {
+  if (!systemeConfigured()) return { checked: false, contactId: null, tags: [], subscriptions: [], detail: "not configured" };
+  try {
+    const contact = await findContact(email);
+    if (!contact) return { checked: true, contactId: null, tags: [], subscriptions: [] };
+    const r = await call("GET", `/payment/subscriptions?contact=${encodeURIComponent(String(contact.id))}&limit=50`);
+    if (!r.ok) throw new Error(`subscriptions ${r.status}: ${r.text.slice(0, 160)}`);
+    const subscriptions = items<Record<string, unknown>>(r.json)
+      .map((raw) => {
+        const plan = (raw.pricePlan && typeof raw.pricePlan === "object" ? raw.pricePlan : {}) as Record<string, unknown>;
+        return {
+          id: String(raw.id ?? ""),
+          status: String(raw.status ?? "").toLowerCase(),
+          createdAt: typeof raw.createdAt === "string" ? raw.createdAt : null,
+          cancelledAt: typeof raw.cancelledAt === "string" && raw.cancelledAt ? raw.cancelledAt : null,
+          planName: typeof plan.name === "string" ? plan.name : null,
+        };
+      })
+      .filter((x) => (x.planName ?? "").toLowerCase().includes(PLAN_NAME_MATCH));
+    const tags = (contact.tags ?? []).map((t) => t.name).filter(Boolean);
+    await log({
+      userId,
+      email,
+      action: "billing_check",
+      ok: true,
+      statusCode: r.status,
+      detail:
+        subscriptions.map((x) => `${x.planName}: ${x.status}${x.cancelledAt ? " (ends)" : ""}`).join("; ") ||
+        "no UnyBase subscription",
+    });
+    return { checked: true, contactId: String(contact.id), tags, subscriptions };
+  } catch (e) {
+    const detail = e instanceof Error ? e.message : "unknown";
+    await log({ userId, email, action: "billing_check", ok: false, detail });
+    return { checked: false, contactId: null, tags: [], subscriptions: [], detail };
+  }
 }

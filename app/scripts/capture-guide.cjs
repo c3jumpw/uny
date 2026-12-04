@@ -348,8 +348,8 @@ const SHOTS = [
     marks: async (p) => {
       const panel = p.locator('[data-guide=systeme-panel]');
       return [
-        union(await box(panel.getByText('systeme.io segments')), await box(panel.getByText(/^Signups get/))),
-        await box(panel.getByRole('button', { name: 'Sync tags now' })),
+        union(await box(panel.getByText('systeme.io', { exact: true })), await box(panel.getByText(/^Every night UnyBase/))),
+        await box(panel.getByRole('button', { name: 'Sync with systeme.io' })),
         await box(panel.locator('table')),
         await box(p.locator('[data-guide=admin-actions]')),
       ];

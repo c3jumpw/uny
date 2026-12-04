@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sendNotification } from "@/lib/email";
-import { markPaid, markCancelled } from "@/lib/billing";
+import { markPaid, markCancelled, markPaymentFailed } from "@/lib/billing";
 import { inferPlanFromText, planById } from "@/lib/plans";
 import {
   classifyEvent,
@@ -102,6 +102,11 @@ export async function POST(req: NextRequest) {
     pickString(payload, ["name"]) ??
     "unknown";
   let eventType = normaliseEvent(rawEvent);
+  // A webhook registered for one event can say which in its URL
+  // (?event=sale.canceled): systeme.io's sale payloads look the same
+  // for a new sale and a cancellation.
+  const urlEvent = req.nextUrl.searchParams.get("event");
+  if (urlEvent) eventType = normaliseEvent(urlEvent);
   // Unlabelled payload that carries an order: a sale. Logged as such so
   // the raw payload in subscription_events shows how we read it.
   if (eventType === "unknown" && hasOrderData(payload)) eventType = "sale.completed";
@@ -174,54 +179,7 @@ export async function POST(req: NextRequest) {
         source: "webhook",
       });
     } else if (kind === "failed") {
-      await supabase
-        .from("subscription_status")
-        .update({
-          subscription_state: "lapsed",
-          last_payment_failed_at: now,
-          updated_at: now,
-        })
-        .eq("user_id", userId);
-
-      // Two emails on a failed payment, deliberately different:
-      //   - the client gets an early, low-drama heads-up while
-      //     nothing has actually been switched off yet
-      //   - every admin gets an alert so they know to start the
-      //     clock, because nothing here cuts off automatically
-      //
-      // Deduped per user per day: a retrying processor can fire
-      // payment.failed repeatedly and the client should not get
-      // five identical emails in an afternoon.
-      // An exempt workspace has no billing relationship, so a
-      // payment event that somehow names one is noise rather than
-      // something to chase. Log it, skip the emails.
-      const { data: exemptRow } = await supabase
-        .from("subscription_status")
-        .select("billing_exempt")
-        .eq("user_id", userId)
-        .maybeSingle();
-      const isExempt = Boolean(
-        (exemptRow as { billing_exempt: boolean } | null)?.billing_exempt
-      );
-
-      if (customerEmail && !isExempt) {
-        await sendNotification({
-          to: customerEmail,
-          toUserId: userId,
-          template: "payment_failed_client",
-          dedupeKey: `payment_failed_client:${userId}:${day}`,
-          metadata: { eventType },
-        });
-      }
-      for (const adminEmail of isExempt ? [] : superAdmins()) {
-        await sendNotification({
-          to: adminEmail,
-          template: "payment_failed_admin",
-          vars: { clientEmail: customerEmail ?? "unknown" },
-          dedupeKey: `payment_failed_admin:${adminEmail}:${userId}:${day}`,
-          metadata: { eventType },
-        });
-      }
+      await markPaymentFailed(supabase, { userId, email: customerEmail, eventType });
     } else if (kind === "cancelled") {
       await markCancelled(supabase, { userId, email: customerEmail });
     }

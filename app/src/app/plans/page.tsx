@@ -5,6 +5,7 @@ import { getAccess } from "@/lib/access";
 import { contactPaidTag, planFromTags, systemeConfigured } from "@/lib/systeme";
 import { markPaid } from "@/lib/billing";
 import { claimWaitingPayments } from "@/lib/paymentMatching";
+import { syncAccountWithSysteme } from "@/lib/systemeSync";
 import {
   PLANS,
   checkoutUrl,
@@ -44,26 +45,36 @@ export default async function PlansPage({
   }
 
   // Payment may have landed without a webhook. Ask systeme.io once on
-  // the way in so a paying customer never sits on this page. Not for
-  // someone who cancelled: their contact may still carry the customer
-  // tag from before, which is no proof of a new payment.
+  // the way in (the contact's UnyBase subscriptions) so a paying
+  // customer never sits on this page. Only for a confirmed email.
   const wasCancelled = access.status?.subscription_state === "cancelled";
   if (
     (!access.allowed || canPayEarly) &&
-    !wasCancelled &&
     user.email &&
+    user.email_confirmed_at &&
     systemeConfigured() &&
     hasServiceRole()
   ) {
-    const r = await contactPaidTag(user.email, user.id);
-    if (r.paid) {
-      await markPaid(serviceClient(), {
-        userId: user.id,
-        email: user.email,
-        plan: planFromTags(r.tags),
-        source: "pull_check",
-      });
-      redirect("/dashboard?welcome=1");
+    const sync = await syncAccountWithSysteme(serviceClient(), {
+      userId: user.id,
+      email: user.email,
+      row: access.status,
+    });
+    if (sync.action === "activated") redirect("/dashboard?welcome=1");
+    // Couldn't read subscriptions, or none is named UnyBase: fall back
+    // to the paid tag. Not after a cancellation, when the old customer
+    // tag may still be there.
+    if ((sync.action === "unchecked" || sync.subscriptions === 0) && !wasCancelled) {
+      const r = await contactPaidTag(user.email, user.id);
+      if (r.paid) {
+        await markPaid(serviceClient(), {
+          userId: user.id,
+          email: user.email,
+          plan: planFromTags(r.tags),
+          source: "pull_check",
+        });
+        redirect("/dashboard?welcome=1");
+      }
     }
   }
 
