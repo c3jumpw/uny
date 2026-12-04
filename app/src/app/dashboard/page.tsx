@@ -33,9 +33,14 @@ export default async function DashboardPage({
 
   const withCreated = statusRow ? { ...statusRow, created_at: user!.created_at } : null;
   const trial = withCreated ? trialState(withCreated) : null;
-  const status = withCreated
+  const computed = withCreated
     ? computeStatus(withCreated)
     : { label: "Never paid", color: "#7c7568", bg: "rgba(60,60,60,.15)", actionHint: "Awaiting first payment" };
+  // computeStatus speaks to admins; a cancelled client reads it about themselves.
+  const status =
+    withCreated?.subscription_state === "cancelled"
+      ? { ...computed, actionHint: "You cancelled. Choose a plan any time to keep going; nothing is deleted." }
+      : computed;
 
   const credRows = (creds as Array<{ health_status: HealthStatus; expires_at: string | null }> | null) ?? [];
   const attention = credRows.filter(

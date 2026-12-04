@@ -110,7 +110,9 @@ export type TemplateName =
   | "site_paused"
   | "site_restored"
   | "payment_unmatched_client"
-  | "payment_unmatched_admin";
+  | "payment_unmatched_admin"
+  | "subscription_cancelled_client"
+  | "subscription_cancelled_admin";
 
 type Built = { subject: string; html: string };
 
@@ -164,6 +166,40 @@ export function buildTemplate(
           ctaUrl: vars.billingUrl || `${APP_URL}/dashboard`,
           footerNote:
             `If you think this is a mistake, email ${SUPPORT_EMAIL} and a human will look into it.`,
+        }),
+      };
+
+    case "subscription_cancelled_client":
+      return {
+        subject: "Your UnyBase subscription is cancelled",
+        html: shell({
+          heading: "Your subscription is cancelled",
+          body: `<p style="margin:0 0 12px;">We've received your cancellation, so you won't be charged again.</p>
+                 ${
+                   vars.until
+                     ? `<p style="margin:0 0 12px;">You can keep using your dashboard until <strong style="color:#e8eef7;">${esc(vars.until)}</strong>. After that, logging in takes you to the plan page.</p>`
+                     : ""
+                 }
+                 <p style="margin:0 0 12px;">Nothing you added is deleted. Your credentials, domains and history stay put, and everything switches straight back on if you choose a plan again.</p>
+                 <p style="margin:0;">Cancelled by mistake, or something we could have done better? Just reply to this email.</p>`,
+          ctaLabel: "Resubscribe",
+          ctaUrl: `${APP_URL}/plans`,
+        }),
+      };
+
+    case "subscription_cancelled_admin":
+      return {
+        subject: `Cancelled: ${vars.clientEmail ?? "a client"}`,
+        html: shell({
+          heading: "A client cancelled their subscription",
+          body: `<p style="margin:0 0 12px;"><strong style="color:#e8eef7;">${esc(vars.clientEmail) || "A client"}</strong> cancelled (or was refunded) in systeme.io.</p>
+                 <p style="margin:0 0 12px;">${
+                   vars.until
+                     ? `They keep their dashboard until <strong style="color:#e8eef7;">${esc(vars.until)}</strong>, then see the plan picker.`
+                     : "They hadn't been using a paid plan, so nothing changes for them."
+                 } Their client sites and automations are not touched; cutting those off is still your call on the Subscriptions page.</p>`,
+          ctaLabel: "Open Subscriptions",
+          ctaUrl: `${APP_URL}/admin`,
         }),
       };
 

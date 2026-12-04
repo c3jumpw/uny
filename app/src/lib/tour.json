@@ -166,6 +166,18 @@
      }
     },
     {
+     "id": "c-cancel",
+     "shot": "cancel-notice",
+     "title": "If you cancel",
+     "summary": "Cancelling in systeme.io stops future payments. You keep using UnyBase for 14 more days, with a notice showing the last day, and you can resubscribe any time. Nothing is deleted.",
+     "routes": [],
+     "added": "2026-12-04",
+     "link": {
+      "href": "/plans",
+      "label": "See the plans"
+     }
+    },
+    {
      "id": "c-whats-new",
      "shot": "whats-new",
      "title": "See what's new after an update",

@@ -19,6 +19,7 @@ export function PlansClient({
   defaultCycle,
   reason,
   trialEndedOn,
+  accessUntil = null,
 }: {
   email: string;
   plans: Plan[];
@@ -28,6 +29,8 @@ export function PlansClient({
   defaultCycle: Cycle;
   reason: AccessReason;
   trialEndedOn: string | null;
+  /** Cancelled, still inside the access window: until when. */
+  accessUntil?: string | null;
 }) {
   const router = useRouter();
   const [cycle, setCycle] = useState<Cycle>(defaultCycle);
@@ -98,7 +101,7 @@ export function PlansClient({
       ? "Choose a plan before your trial ends"
       : reason === "trial_ended"
       ? "Your trial has ended — choose a plan to keep going"
-      : reason === "cancelled"
+      : reason === "cancelled" || reason === "cancel_grace"
         ? "Reactivate your workspace"
         : "Choose your plan to activate your workspace";
   const sub =
@@ -106,7 +109,9 @@ export function PlansClient({
       ? `You're on a trial${trialEndedOn ? ` until ${new Date(trialEndedOn).toLocaleDateString()}` : ""}. Paying now keeps everything running without a gap.`
       : reason === "trial_ended"
       ? `Your trial finished${trialEndedOn ? ` on ${new Date(trialEndedOn).toLocaleDateString()}` : ""}. Everything you added is still here — pick a plan to pick up where you left off.`
-      : reason === "cancelled"
+      : reason === "cancel_grace"
+        ? `Your subscription is cancelled${accessUntil ? `, and your dashboard stays open until ${new Date(accessUntil).toLocaleDateString()}` : ""}. Choose a plan to keep everything running without a gap.`
+        : reason === "cancelled"
         ? "Your subscription was cancelled. Your data is still here; choose a plan to switch everything back on."
         : "Your account is ready. One last step: pick monthly or yearly billing and complete checkout.";
 
@@ -144,7 +149,7 @@ export function PlansClient({
       </header>
 
       <main className="wrap" style={{ paddingTop: 40, paddingBottom: 64, maxWidth: 920 }}>
-        {reason === "trial" ? (
+        {reason === "trial" || reason === "cancel_grace" ? (
           <p style={{ textAlign: "right", margin: "0 0 12px" }}>
             <a href="/dashboard" style={{ color: "var(--sky)", fontSize: "0.85rem" }}>
               ← Back to dashboard

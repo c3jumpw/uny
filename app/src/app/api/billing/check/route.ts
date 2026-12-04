@@ -32,6 +32,17 @@ export async function POST() {
     if (matched.applied === "paid") return NextResponse.json({ paid: true, checked: true });
   }
 
+  // After a cancellation the contact can still carry the old customer
+  // tag, so only a new payment event (webhook) counts.
+  if (access.status?.subscription_state === "cancelled") {
+    return NextResponse.json({
+      paid: false,
+      checked: true,
+      message:
+        "We haven't received the new payment yet. Confirmations usually arrive within a minute or two of checkout.",
+    });
+  }
+
   if (!systemeConfigured() || !hasServiceRole()) {
     return NextResponse.json({
       paid: false,

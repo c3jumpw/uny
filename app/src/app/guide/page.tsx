@@ -583,7 +583,8 @@ Please reply with the item numbers as each one is done, and flag anything that n
                 <div className={s.tileTitle}>Changing or cancelling</div>
                 <div className={s.tileText}>
                   Email <a href={`mailto:${SUPPORT}`} style={{ color: "var(--sky)" }}>{SUPPORT}</a> and we&apos;ll
-                  switch plans or billing cycle for you.
+                  switch plans or billing cycle for you. If you cancel, you keep using UnyBase for 14 more days
+                  (a notice shows the last day), and nothing is deleted.
                 </div>
               </div>
               <div className={s.tile}>

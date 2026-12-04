@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 export const dynamic = "force-dynamic";
 import { DashboardNav } from "@/components/DashboardNav";
 import { OverviewView } from "@/components/OverviewView";
+import { CancelNotice } from "@/components/CancelNotice";
 import { VaultClient, type IntegrationEvent } from "@/components/VaultClient";
 import { VaultSharing, type VaultShare } from "@/components/VaultSharing";
 import { DomainsClient, type DomainRow } from "@/components/DomainsClient";
@@ -514,6 +515,31 @@ export default async function GuidePreview({
           workspaces={[{ owner_id: ME, email: "jane@acmestudio.com", access: "owner" }]}
           systems={["Acme storefront", "Internal CRM"]}
           currentUserId={ME}
+        />
+      </Shell>
+    );
+  }
+
+  if (shot === "cancelled") {
+    return (
+      <Shell>
+        <CancelNotice until={at(9)} daysLeft={9} />
+        <OverviewView
+          data={{
+            name: "jane",
+            welcome: false,
+            status: {
+              label: "Cancelled — access until Nov 27",
+              color: "#9C9488",
+              bg: "rgba(60,60,60,.25)",
+              actionHint: "You cancelled. Choose a plan any time to keep going; nothing is deleted.",
+            },
+            trial: null,
+            apiKey: { key: "unyb_live_3f9c…e21a", revoked_at: null },
+            vault: { total: 4, attention: 0 },
+            domains: { total: 2, next: { name: "acmestudio.com", label: "Renews in 12d", color: "#ffb066" } },
+            changes: { open: 1, pending: 0 },
+          }}
         />
       </Shell>
     );

@@ -11,6 +11,7 @@ import {
   CYCLE_TAGS,
 } from "@/lib/systeme";
 import { planById, type Cycle, type PlanId } from "@/lib/plans";
+import { CANCEL_ACCESS_DAYS } from "@/lib/subscriptionStatus";
 
 // One place that turns "we know this person paid" into account state,
 // whichever way we found out (systeme.io webhook, the pull check on
@@ -59,6 +60,11 @@ export async function markPaid(
     .from("subscription_status")
     .update({ active_plan: plan, active_cycle: cycle })
     .eq("user_id", opts.userId);
+  // Paying again ends any post-cancel access window (phase 13 columns).
+  await service
+    .from("subscription_status")
+    .update({ cancelled_at: null, access_until: null })
+    .eq("user_id", opts.userId);
 
   if (opts.email) {
     const tagged = await addTag(opts.email, CUSTOMER_TAG, opts.userId);
@@ -95,20 +101,73 @@ export async function markPaid(
   return { firstPayment };
 }
 
-// A cancelled subscription: state -> cancelled, and the contact moves
-// from the customer segment to the cancelled one. Nothing is cut off
-// here; the admin dashboard shows it and a human decides.
+// A cancelled subscription (systeme.io "Sale canceled": a cancelled
+// subscription or a refund). State -> cancelled, and someone who had
+// the dashboard keeps it for CANCEL_ACCESS_DAYS (access_until), then
+// sees the plan picker. Client sites and automations are not touched:
+// only an admin cuts those off. The contact moves from the customer
+// segment to the cancelled one, and the customer and super admins get
+// one email each.
 export async function markCancelled(
   service: SupabaseClient,
   opts: { userId: string; email: string | null }
-): Promise<void> {
-  const now = new Date().toISOString();
+): Promise<{ accessUntil: string | null }> {
+  const now = new Date();
+  const { data: before } = await service
+    .from("subscription_status")
+    .select("subscription_state, access_until, billing_exempt")
+    .eq("user_id", opts.userId)
+    .maybeSingle();
+  const prev = (before as { subscription_state?: string; access_until?: string | null; billing_exempt?: boolean } | null) ?? {};
+  // A repeat of the same cancellation must not push the date out.
+  if (prev.subscription_state === "cancelled") return { accessUntil: prev.access_until ?? null };
+
+  const hadAccess = prev.subscription_state === "active" || prev.subscription_state === "lapsed";
+  const accessUntil = hadAccess ? new Date(now.getTime() + CANCEL_ACCESS_DAYS * 86_400_000).toISOString() : null;
+
   await service
     .from("subscription_status")
-    .update({ subscription_state: "cancelled", updated_at: now })
+    .update({ subscription_state: "cancelled", updated_at: now.toISOString() })
     .eq("user_id", opts.userId);
+  // Separate write: phase 13 columns; a missing column must not undo the above.
+  await service
+    .from("subscription_status")
+    .update({ cancelled_at: now.toISOString(), access_until: accessUntil })
+    .eq("user_id", opts.userId);
+
   if (opts.email) {
     const r = await addTag(opts.email, CANCELLED_TAG, opts.userId);
     if (r.ok) await removeTag(opts.email, CUSTOMER_TAG, opts.userId);
   }
+
+  if (!prev.billing_exempt) {
+    const until = accessUntil
+      ? new Date(accessUntil).toLocaleDateString("en-US", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+          timeZone: "UTC",
+        })
+      : "";
+    const day = now.toISOString().slice(0, 10);
+    if (opts.email) {
+      await sendNotification({
+        to: opts.email,
+        toUserId: opts.userId,
+        template: "subscription_cancelled_client",
+        vars: { until },
+        dedupeKey: `subscription_cancelled_client:${opts.userId}:${day}`,
+      });
+    }
+    for (const admin of (process.env.SUPER_ADMIN_EMAILS || "").split(",").map((x) => x.trim()).filter(Boolean)) {
+      await sendNotification({
+        to: admin,
+        template: "subscription_cancelled_admin",
+        vars: { clientEmail: opts.email ?? "A client", until },
+        dedupeKey: `subscription_cancelled_admin:${admin}:${opts.userId}:${day}`,
+      });
+    }
+  }
+  return { accessUntil };
 }

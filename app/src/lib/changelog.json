@@ -685,6 +685,32 @@
     "Admin routes look emails up through the service role after their own permission checks (emailForUser in src/lib/supabase/service.ts).",
     "integration_owner_emails now returns only owners whose credentials the caller can already see."
    ]
+  },
+  {
+   "id": "2026-12-04-cancel-access-window",
+   "date": "2026-12-04",
+   "type": "improved",
+   "area": "Plans and billing",
+   "audiences": [
+    "client",
+    "super_admin",
+    "technical_admin"
+   ],
+   "title": "14 more days of access after cancelling",
+   "summary": "If you cancel your subscription, UnyBase now stays open for 14 more days instead of closing straight away. A notice on every page shows the last day, and you can resubscribe at any time without losing anything.",
+   "details": [
+    "You get an email confirming the cancellation and the date your access ends.",
+    "After that date, logging in takes you to the plan page. Your credentials, domains and history are kept.",
+    "Admins: the Subscriptions page shows the date, and you get an email when someone cancels. Client sites and automations are never switched off by a cancellation."
+   ],
+   "link": {
+    "href": "/plans",
+    "label": "See the plans"
+   },
+   "shot": "cancel-notice",
+   "tourSteps": [
+    "c-cancel"
+   ]
   }
  ]
 }

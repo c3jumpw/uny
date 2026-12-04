@@ -5,6 +5,8 @@ import { getAccess } from "@/lib/access";
 import { DashboardNav } from "@/components/DashboardNav";
 import { WhatsNewModal } from "@/components/changelog/WhatsNewModal";
 import { whatsNewFor } from "@/lib/changelog";
+import { cancelWindow } from "@/lib/subscriptionStatus";
+import { CancelNotice } from "@/components/CancelNotice";
 
 export default async function DashboardLayout({
   children,
@@ -28,11 +30,13 @@ export default async function DashboardLayout({
   // First visit after changes that apply to this person: show them.
   const news = whatsNewFor(user, role, { collaboratorOnly: access.reason === "collaborator" });
   const isAdmin = role === "super_admin" || role === "technical_admin";
+  const cancel = access.reason === "cancel_grace" ? cancelWindow(access.status) : null;
 
   return (
     <>
       <DashboardNav role={role} email={user.email ?? null} />
       <main className="wrap" style={{ paddingTop: 32, paddingBottom: 64 }}>
+        {cancel?.open && cancel.until ? <CancelNotice until={cancel.until} daysLeft={cancel.daysLeft ?? 0} /> : null}
         {children}
       </main>
       <WhatsNewModal

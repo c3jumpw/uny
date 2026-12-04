@@ -31,19 +31,30 @@ export default async function PlansPage({
   if (!user) redirect("/login?next=/plans");
 
   const access = await getAccess(supabase, user);
-  // Admins can preview the page; people on a trial can pay early.
-  if (access.allowed && access.reason !== "admin" && access.reason !== "trial") redirect("/dashboard");
+  // Admins can preview the page; people on a trial, or still inside the
+  // access window after cancelling, can pay early.
+  const canPayEarly = access.reason === "trial" || access.reason === "cancel_grace";
+  if (access.allowed && access.reason !== "admin" && !canPayEarly) redirect("/dashboard");
 
   // A payment that arrived before this account existed (paid first,
   // signed up after) is waiting under this email: attach it.
-  if ((!access.allowed || access.reason === "trial") && hasServiceRole()) {
+  if ((!access.allowed || canPayEarly) && hasServiceRole()) {
     const matched = await claimWaitingPayments(serviceClient(), user);
     if (matched.applied === "paid") redirect("/dashboard?welcome=1");
   }
 
   // Payment may have landed without a webhook. Ask systeme.io once on
-  // the way in so a paying customer never sits on this page.
-  if ((!access.allowed || access.reason === "trial") && user.email && systemeConfigured() && hasServiceRole()) {
+  // the way in so a paying customer never sits on this page. Not for
+  // someone who cancelled: their contact may still carry the customer
+  // tag from before, which is no proof of a new payment.
+  const wasCancelled = access.status?.subscription_state === "cancelled";
+  if (
+    (!access.allowed || canPayEarly) &&
+    !wasCancelled &&
+    user.email &&
+    systemeConfigured() &&
+    hasServiceRole()
+  ) {
     const r = await contactPaidTag(user.email, user.id);
     if (r.paid) {
       await markPaid(serviceClient(), {
@@ -92,6 +103,7 @@ export default async function PlansPage({
       trialEndedOn={
         access.reason === "trial_ended" || access.reason === "trial" ? (status?.trial_ends_at ?? null) : null
       }
+      accessUntil={access.reason === "cancel_grace" ? (status?.access_until ?? null) : null}
     />
   );
 }

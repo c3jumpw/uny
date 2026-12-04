@@ -45,6 +45,22 @@ const SHOTS = [
     ],
   },
   {
+    id: 'cancel-notice', vw: 1100, url: '/guide/demo?shot=cancelled', vh: 800,
+    clip: async (p) => {
+      const n = await box(p.locator('[data-guide=cancel-notice]'));
+      const sub = await box(p.locator('[data-guide=subscription]'));
+      return { x: 0, y: n.y - 16, width: p.viewportSize().width, height: sub.y + sub.height + 20 - (n.y - 16) };
+    },
+    marks: async (p) => {
+      const n = p.locator('[data-guide=cancel-notice]');
+      return [
+        await box(n.locator('div').first()),
+        await box(n.getByRole('link', { name: 'Resubscribe' })),
+        await box(p.locator('[data-guide=subscription]')),
+      ];
+    },
+  },
+  {
     id: 'signup', url: '/signup?plan=premium&cycle=yearly', vh: 1000,
     act: async (p) => {
       await p.fill('#email', 'jane@acmestudio.com');

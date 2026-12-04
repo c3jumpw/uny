@@ -46,7 +46,26 @@ export type StatusRow = {
   trial_note?: string | null;
   trial_converted_at?: string | null;
   intended_cycle?: string | null;
+  cancelled_at?: string | null;
+  access_until?: string | null;
 };
+
+/**
+ * How long a customer keeps the dashboard after cancelling (systeme.io
+ * "Sale canceled"). markCancelled stores the resulting date in
+ * subscription_status.access_until.
+ */
+export const CANCEL_ACCESS_DAYS = 14;
+
+/** A cancelled account that can still use the dashboard, and until when. */
+export function cancelWindow(row: StatusRow | null): { open: boolean; until: string | null; daysLeft: number | null } {
+  if (!row || row.subscription_state !== "cancelled" || !row.access_until) {
+    return { open: false, until: null, daysLeft: null };
+  }
+  const ms = Date.parse(row.access_until) - Date.now();
+  if (!(ms > 0)) return { open: false, until: row.access_until, daysLeft: 0 };
+  return { open: true, until: row.access_until, daysLeft: Math.ceil(ms / 86_400_000) };
+}
 
 // A trial counts while it has an end date, has not been converted
 // into a paid subscription, and the account is not already paying.
@@ -201,14 +220,20 @@ export function computeStatus(row: StatusRow): StatusMeta {
   }
 
   if (row.subscription_state === "cancelled") {
+    const w = cancelWindow(row);
+    const until = w.until
+      ? new Date(w.until).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
+      : null;
     return {
       status: "cancelled",
-      label: "Cancelled",
+      label: w.open ? `Cancelled — access until ${until}` : "Cancelled",
       color: "#9C9488",
       bg: "rgba(60,60,60,.25)",
       daysLapsed: null,
       priority: 4,
-      actionHint: "Client cancelled subscription",
+      actionHint: w.open
+        ? `Client cancelled. They keep the dashboard for ${w.daysLeft} more day${w.daysLeft === 1 ? "" : "s"}, then see the plan picker.`
+        : "Client cancelled subscription",
     };
   }
 
@@ -326,6 +351,7 @@ export type AccessReason =
   | "collaborator"
   | "needs_plan"
   | "trial_ended"
+  | "cancel_grace"
   | "cancelled";
 
 export function accessFor(
@@ -334,6 +360,15 @@ export function accessFor(
 ): { allowed: boolean; reason: AccessReason } {
   if (opts.isAdmin) return { allowed: true, reason: "admin" };
   if (row?.billing_exempt) return { allowed: true, reason: "exempt" };
+  // Cancelled: the dashboard stays open until access_until, then the
+  // plan picker. Checked before "paying" so a converted trial that was
+  // later cancelled doesn't keep access for good.
+  if (row?.subscription_state === "cancelled") {
+    if (cancelWindow(row).open) return { allowed: true, reason: "cancel_grace" };
+    if (trialState(row).onTrial) return { allowed: true, reason: "trial" };
+    if (opts.isCollaborator) return { allowed: true, reason: "collaborator" };
+    return { allowed: false, reason: "cancelled" };
+  }
   if (row && (row.subscription_state === "active" || row.trial_converted_at)) {
     return { allowed: true, reason: "paying" };
   }
@@ -346,6 +381,5 @@ export function accessFor(
   // without buying a plan of their own.
   if (opts.isCollaborator) return { allowed: true, reason: "collaborator" };
   if (trial?.expired) return { allowed: false, reason: "trial_ended" };
-  if (row?.subscription_state === "cancelled") return { allowed: false, reason: "cancelled" };
   return { allowed: false, reason: "needs_plan" };
 }

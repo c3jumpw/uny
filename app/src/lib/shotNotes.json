@@ -50,6 +50,14 @@
    "**Getting started.** Opens the step-by-step tour of every screen. It shows *New* when steps have been added since your last visit."
   ]
  },
+ "cancel-notice": {
+  "alt": "The dashboard after cancelling: a notice saying the subscription is cancelled and until when UnyBase can still be used, with a Resubscribe button, above the subscription card.",
+  "items": [
+   "**Cancelled, still open.** After you cancel, you keep using UnyBase for 14 more days. The notice shows the last day and how many are left.",
+   "**Resubscribe.** Choose a plan again any time; everything carries on without a gap.",
+   "**Subscription.** Shows Cancelled and the date your access ends. After that, logging in takes you to the plan page. Nothing you added is deleted."
+  ]
+ },
  "vault": {
   "alt": "The Vault page: a Sharing panel, a toolbar with filter, Check all and Add integration, and a credential card marked Failed.",
   "items": [
