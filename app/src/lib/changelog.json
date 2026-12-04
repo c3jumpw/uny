@@ -670,6 +670,21 @@
    ],
    "title": "systeme.io webhook: shared event reading and exact processed flag",
    "summary": "The webhook and payment matching now read systeme.io events through one module (src/lib/systemeEvents.ts), and the webhook marks the exact event row it handled as processed instead of the newest row of that type."
+  },
+  {
+   "id": "2026-12-04-lock-down-user-lookups",
+   "date": "2026-12-04",
+   "type": "security",
+   "area": "Security",
+   "audiences": [
+    "internal"
+   ],
+   "title": "Account lookups are server-only",
+   "summary": "The database helpers that read account emails can no longer be called from the browser: finding an account by email, turning an account id into an email, and listing credential owners' emails now answer only the server or the people allowed to see them (migration phase12).",
+   "details": [
+    "Admin routes look emails up through the service role after their own permission checks (emailForUser in src/lib/supabase/service.ts).",
+    "integration_owner_emails now returns only owners whose credentials the caller can already see."
+   ]
   }
  ]
 }

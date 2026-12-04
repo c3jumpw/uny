@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { sendNotification } from "@/lib/email";
+import { emailForUser } from "@/lib/supabase/service";
 
 // Technical admin access grants, issued by the client.
 //
@@ -123,10 +124,8 @@ export async function DELETE(req: NextRequest) {
 
   const adminId = (grant as { technical_admin_id: string } | null)?.technical_admin_id;
   if (adminId) {
-    const { data: adminEmail } = await supabase.rpc("email_for_user", {
-      p_user: adminId,
-    });
-    if (typeof adminEmail === "string") {
+    const adminEmail = await emailForUser(adminId);
+    if (adminEmail) {
       await sendNotification({
         to: adminEmail,
         toUserId: adminId,

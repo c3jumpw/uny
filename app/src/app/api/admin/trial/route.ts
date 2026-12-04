@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getUserRole } from "@/lib/admin";
 import { sendNotification } from "@/lib/email";
-import { serviceClient, hasServiceRole } from "@/lib/supabase/service";
+import { serviceClient, hasServiceRole, emailForUser } from "@/lib/supabase/service";
 import { markPaid } from "@/lib/billing";
 
 // Manual trials for prospects who signed up but didn't check out.
@@ -59,8 +59,7 @@ export async function POST(req: NextRequest) {
     .maybeSingle();
   const prev = (existing as Record<string, string | null> | null) ?? {};
 
-  const { data: targetEmail } = await supabase.rpc("email_for_user", { p_user: targetUserId });
-  const email = typeof targetEmail === "string" ? targetEmail : null;
+  const email = await emailForUser(targetUserId);
 
   const nowIso = new Date().toISOString();
   let actionType = "";

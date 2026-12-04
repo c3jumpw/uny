@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getUserRole } from "@/lib/admin";
+import { emailForUser } from "@/lib/supabase/service";
 
 // Grant or remove a billing exemption.
 //
@@ -51,15 +52,13 @@ export async function POST(req: NextRequest) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  const { data: targetEmail } = await supabase.rpc("email_for_user", {
-    p_user: targetUserId,
-  });
+  const targetEmail = await emailForUser(targetUserId);
 
   await supabase.from("admin_actions").insert({
     admin_user_id: user.id,
     admin_email: user.email ?? "unknown",
     target_user_id: targetUserId,
-    target_email: typeof targetEmail === "string" ? targetEmail : null,
+    target_email: targetEmail,
     action_type: exempt ? "exemption_granted" : "exemption_removed",
     notes: reason,
     metadata: { exempt },

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getUserRole, canAccessAdmin } from "@/lib/admin";
 import { sendNotification } from "@/lib/email";
+import { emailForUser } from "@/lib/supabase/service";
 
 // Cutoff / restore endpoint.
 //
@@ -51,9 +52,7 @@ export async function POST(req: NextRequest) {
   if (statusErr || !statusRow) {
     return NextResponse.json({ error: "target_not_found_or_forbidden" }, { status: 404 });
   }
-  const { data: targetInfo } = await supabase
-    .rpc("email_for_user", { p_user: targetUserId });
-  const targetEmail = typeof targetInfo === "string" ? targetInfo : null;
+  const targetEmail = await emailForUser(targetUserId);
 
   const nowIso = new Date().toISOString();
 

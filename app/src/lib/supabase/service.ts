@@ -14,3 +14,14 @@ export function serviceClient() {
 export function hasServiceRole(): boolean {
   return Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
+
+/**
+ * An account's email by id. Server-only: the lookup function is not
+ * callable from the browser (anyone could map ids to emails), so call
+ * this only after the route has checked the caller may know it.
+ */
+export async function emailForUser(userId: string): Promise<string | null> {
+  if (!hasServiceRole()) return null;
+  const { data } = await serviceClient().rpc("email_for_user", { p_user: userId });
+  return typeof data === "string" ? data : null;
+}
