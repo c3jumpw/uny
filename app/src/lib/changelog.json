@@ -743,6 +743,25 @@
    ],
    "title": "We'll tell you if a renewal payment fails",
    "summary": "If your monthly or yearly payment doesn't go through, UnyBase now emails you so you can update your card before anything is affected. Nothing is switched off because of it."
+  },
+  {
+   "id": "2026-12-05-systeme-sync-webhook",
+   "date": "2026-12-05",
+   "type": "new",
+   "area": "Billing",
+   "audiences": [
+    "super_admin"
+   ],
+   "title": "Instant updates from systeme.io, no secret needed",
+   "summary": "A new webhook address, /api/webhooks/systeme/sync, lets systeme.io's order-form rules tell UnyBase the moment someone buys or cancels. UnyBase then checks that customer's subscription with systeme.io itself, so the address needs no secret and a fake request can't change anything.",
+   "details": [
+    "Used by the Send webhook action on the New sale and Sale canceled rules of the UnyBase order forms.",
+    "Payments from emails with no account are confirmed with systeme.io before they're listed under Unmatched payments or anyone is emailed."
+   ],
+   "link": {
+    "href": "/admin",
+    "label": "Open Subscriptions"
+   }
   }
  ]
 }

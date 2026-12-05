@@ -7,6 +7,8 @@ import { UnmatchedPayments, type UnmatchedRow } from "@/components/UnmatchedPaym
 import { SIGNUP_TAG, CUSTOMER_TAG, FAILED_TAG } from "@/lib/systeme";
 import { CANCEL_ACCESS_DAYS, type StatusMeta } from "@/lib/subscriptionStatus";
 
+const APP_ORIGIN = process.env.NEXT_PUBLIC_APP_URL || "https://unybase.unywebs.com";
+
 // The Subscriptions admin screen, given its data. /admin fetches and
 // passes real rows; the tour's demo workspace (/guide/demo) passes
 // sample rows, so the getting-started screenshots always show the
@@ -402,7 +404,9 @@ function SystemePanel({ log, configured }: { log: SyncRow[]; configured: boolean
                 Every night UnyBase reads each customer&apos;s UnyBase subscription in systeme.io: running
                 means active, a failed charge (tag <code>{FAILED_TAG}</code>) means a payment problem, ended means
                 cancelled with {CANCEL_ACCESS_DAYS} days&apos; access. Signups get <code>{SIGNUP_TAG}</code>, paying
-                customers <code>{CUSTOMER_TAG}</code>.
+                customers <code>{CUSTOMER_TAG}</code>. For changes within seconds, add a &ldquo;Send webhook&rdquo;
+                action to the order forms&apos; New sale and Sale canceled rules with{" "}
+                <code>{APP_ORIGIN}/api/webhooks/systeme/sync</code> (no secret needed).
               </>
             ) : (
               <>
