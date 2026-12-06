@@ -123,3 +123,14 @@ export function classifyEvent(eventType: string, payload: unknown): EventKind {
 export function planOfEvent(payload: unknown): { plan: PlanId | null; cycle: Cycle | null } {
   return inferPlanFromText(pricePlanLabel(payload));
 }
+
+/**
+ * The same, for events that arrived before anyone could match them:
+ * only sale events count. A tag on a contact proves nothing on its own
+ * (UnyBase and people add tags too); for those, systeme.io itself is
+ * asked about the contact's subscriptions instead (systemeSync).
+ */
+export function classifyWaitingEvent(eventType: string, payload: unknown): EventKind {
+  if (TAG_ADDED_EVENTS.has(eventType)) return "other";
+  return classifyEvent(eventType, payload);
+}

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { markCancelled, markPaid } from "@/lib/billing";
-import { classifyEvent, planOfEvent, type EventKind } from "@/lib/systemeEvents";
+import { classifyWaitingEvent, planOfEvent, type EventKind } from "@/lib/systemeEvents";
 
 // Payments that arrived before we could tell whose they were.
 //
@@ -70,7 +70,7 @@ export async function attachEvents(
   const { userId, accountEmail, events, source } = opts;
   if (events.length === 0) return { linked: 0, applied: null };
 
-  const kinds = events.map((e) => ({ e, kind: classifyEvent(e.event_type, e.payload) as EventKind }));
+  const kinds = events.map((e) => ({ e, kind: classifyWaitingEvent(e.event_type, e.payload) as EventKind }));
   const decisive = kinds.filter((k) => k.kind === "paid" || k.kind === "cancelled");
   const last = decisive.at(-1);
 

@@ -3,7 +3,10 @@ import { createClient } from "@supabase/supabase-js";
 import { sendNotification } from "@/lib/email";
 import { markPaid, markCancelled, markPaymentFailed } from "@/lib/billing";
 import { inferPlanFromText, planById } from "@/lib/plans";
+import { syncAccountWithSysteme } from "@/lib/systemeSync";
+import { contactBilling } from "@/lib/systeme";
 import {
+  TAG_ADDED_EVENTS,
   classifyEvent,
   normaliseEvent,
   pickString,
@@ -168,7 +171,28 @@ export async function POST(req: NextRequest) {
   const now = new Date().toISOString();
   const day = now.slice(0, 10);
 
-  if (userId) {
+  // A tag on a contact is not proof of payment: UnyBase adds the
+  // customer tag itself (sync, imports), and systeme.io echoes that back
+  // here. So a "paid" tag only prompts a check of the contact's actual
+  // subscriptions with systeme.io (syncAccountWithSysteme); only a sale
+  // event activates directly.
+  const tagOnly = TAG_ADDED_EVENTS.has(eventType);
+
+  if (userId && kind === "paid" && tagOnly) {
+    const { data: row } = await supabase
+      .from("subscription_status")
+      .select("subscription_state, last_payment_failed_at, billing_exempt")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (customerEmail) {
+      await syncAccountWithSysteme(supabase, {
+        userId,
+        email: customerEmail,
+        row: row as { subscription_state: string; last_payment_failed_at: string | null; billing_exempt: boolean | null } | null,
+      });
+    }
+    if (eventId) await supabase.from("subscription_events").update({ processed: true }).eq("id", eventId);
+  } else if (userId) {
     if (kind === "paid") {
       const inferred = inferPlanFromText(pricePlanName);
       await markPaid(supabase, {
@@ -186,7 +210,7 @@ export async function POST(req: NextRequest) {
     if (kind !== "other" && eventId) {
       await supabase.from("subscription_events").update({ processed: true }).eq("id", eventId);
     }
-  } else if (kind === "paid" && customerEmail) {
+  } else if (kind === "paid" && customerEmail && (!tagOnly || (await runningUnyBaseSubscription(customerEmail)))) {
     // Paid, but no account has this email. Tell the payer how to get
     // in (sign up with this same email and it links by itself), and
     // tell the super admins in case they used a different email.
@@ -229,4 +253,11 @@ export async function GET(req: NextRequest) {
     endpoint: "systeme webhook",
     token: !expected ? "not_configured" : provided === expected ? "valid" : "invalid",
   });
+}
+
+// For a tag event with no account behind it: only treat it as a payment
+// when systeme.io shows a running UnyBase subscription for the email.
+async function runningUnyBaseSubscription(email: string): Promise<boolean> {
+  const b = await contactBilling(email, null);
+  return b.subscriptions.some((x) => x.status === "active" && !x.cancelledAt);
 }

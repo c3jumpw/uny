@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getUserRole } from "@/lib/admin";
 import { computeStatus, sortByPriority } from "@/lib/subscriptionStatus";
 import { systemeConfigured } from "@/lib/systeme";
-import { classifyEvent, pricePlanLabel } from "@/lib/systemeEvents";
+import { classifyWaitingEvent, pricePlanLabel } from "@/lib/systemeEvents";
 import type { UnmatchedRow } from "@/components/UnmatchedPayments";
 import {
   AdminSubscriptionsView,
@@ -94,7 +94,7 @@ export default async function AdminPage() {
     payload: unknown;
     received_at: string;
   }> | null) ?? []) {
-    const kind = classifyEvent(e.event_type, e.payload);
+    const kind = classifyWaitingEvent(e.event_type, e.payload);
     if (kind !== "paid" && kind !== "cancelled") continue;
     unmatched.push({
       id: e.id,

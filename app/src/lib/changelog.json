@@ -762,6 +762,20 @@
     "href": "/admin",
     "label": "Open Subscriptions"
    }
+  },
+  {
+   "id": "2026-12-05-tags-are-not-payments",
+   "date": "2026-12-05",
+   "type": "fixed",
+   "area": "Billing",
+   "audiences": [
+    "super_admin"
+   ],
+   "title": "A customer tag no longer counts as a payment by itself",
+   "summary": "When UnyBase tagged a lapsed account as a customer in systeme.io, systeme.io's tag webhook came back and the account was marked paid. Now a tag only makes UnyBase check the contact's actual subscription with systeme.io, and only real sale events or a running subscription activate an account.",
+   "details": [
+    "Waiting (unmatched) events that are only tags no longer count as payments when someone signs up, and are not listed under Unmatched payments."
+   ]
   }
  ]
 }
