@@ -1,6 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { markCancelled, markPaid, markPaymentFailed } from "@/lib/billing";
-import { contactBilling, removeTag, FAILED_TAG, type SystemeSubscription } from "@/lib/systeme";
+import {
+  contactBilling,
+  removeTag,
+  setExclusiveTag,
+  FAILED_TAG,
+  PLAN_TAGS,
+  CYCLE_TAGS,
+  type SystemeSubscription,
+} from "@/lib/systeme";
 import { inferPlanFromText } from "@/lib/plans";
 
 // Billing state pulled from systeme.io, so UnyBase stays right even if
@@ -81,6 +89,15 @@ export async function syncAccountWithSysteme(
         await markPaid(service, { userId, email, plan, cycle, source: "pull_check" });
         return { action: "recovered" };
       }
+    }
+    // Already active: keep the plan and cycle segments in systeme.io in
+    // line with what they actually pay for (imports and renewals never
+    // set them).
+    if (state === "active") {
+      const { plan, cycle } = inferPlanFromText(newest.planName);
+      const has = (t: string) => b.tags.some((x) => x.toLowerCase() === t.toLowerCase());
+      if (plan && !has(PLAN_TAGS[plan])) await setExclusiveTag(email, PLAN_TAGS[plan], Object.values(PLAN_TAGS), userId);
+      if (cycle && !has(CYCLE_TAGS[cycle])) await setExclusiveTag(email, CYCLE_TAGS[cycle], Object.values(CYCLE_TAGS), userId);
     }
     return { action: "none" };
   }
