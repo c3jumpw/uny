@@ -7,13 +7,13 @@ import { createClient } from "@/lib/supabase/client";
 
 // Set a new password.
 //
-// Supabase delivers recovery either as a code in the query string
-// (PKCE, the newer flow) or as tokens in the URL fragment (the
-// older implicit flow). The client library handles both on load and
-// leaves us with a session, so rather than parsing the URL we just
-// wait for the session to appear and report a clear error if it
-// never does — which is what an expired or already-used link looks
-// like from here.
+// Reset emails use the implicit flow (see ForgotPasswordForm): the link
+// lands here with the session tokens in the URL fragment, which we read
+// and hand to the client ourselves (the app's client is PKCE and would
+// refuse them). An older PKCE link (?code=) is still handled by the
+// client library on load. Either way we wait for a session and report
+// a clear error if it never appears — which is what an expired or
+// already-used link looks like from here.
 
 export function ResetPasswordForm() {
   const router = useRouter();
@@ -25,14 +25,37 @@ export function ResetPasswordForm() {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
+    // Take the tokens out of the fragment before the client starts, so
+    // it never sees (and rejects) them, and so they don't stay in the
+    // address bar or history.
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const accessToken = hash.get("access_token");
+    const refreshToken = hash.get("refresh_token");
+    const hashError = hash.get("error_description") || hash.get("error");
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+
     const supabase = createClient();
     let settled = false;
+
+    if (hashError) {
+      settled = true;
+      setReady("invalid");
+    } else if (accessToken && refreshToken) {
+      supabase.auth
+        .setSession({ access_token: accessToken, refresh_token: refreshToken })
+        .then(({ data, error }) => {
+          settled = true;
+          setReady(data.session && !error ? "ok" : "invalid");
+        });
+    }
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (session) {
         settled = true;
         setReady("ok");
-      } else if (event === "SIGNED_OUT") {
+      } else if (event === "SIGNED_OUT" && !(accessToken && refreshToken)) {
         settled = true;
         setReady("invalid");
       }
@@ -49,7 +72,7 @@ export function ResetPasswordForm() {
     // produced a session shortly after mount, the link is no good.
     const timer = setTimeout(() => {
       if (!settled) setReady("invalid");
-    }, 3000);
+    }, 5000);
 
     return () => {
       sub.subscription.unsubscribe();

@@ -2,7 +2,19 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
+import { createClient as createPlainClient } from "@supabase/supabase-js";
+
+// Reset links use the implicit flow on purpose. With PKCE (the default
+// for the app's client) the link only works in the browser that asked
+// for it, and only within Supabase's 5-minute flow-state window, so a
+// link opened on a phone, or a few minutes later, failed as "expired"
+// even though the email promises an hour. Implicit links carry their
+// own one-time tokens and last as long as the email OTP (one hour).
+function recoveryClient() {
+  return createPlainClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
@@ -15,7 +27,7 @@ export function ForgotPasswordForm() {
     setError(null);
     setLoading(true);
 
-    const supabase = createClient();
+    const supabase = recoveryClient();
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/reset-password`,
     });

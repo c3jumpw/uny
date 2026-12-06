@@ -776,6 +776,17 @@
    "details": [
     "Waiting (unmatched) events that are only tags no longer count as payments when someone signs up, and are not listed under Unmatched payments."
    ]
+  },
+  {
+   "id": "2026-12-05-reset-link-hour",
+   "date": "2026-12-05",
+   "type": "fixed",
+   "area": "Sign-in",
+   "audiences": [
+    "everyone"
+   ],
+   "title": "Password reset links last the full hour, on any device",
+   "summary": "A password reset link could say “expired” after only a few minutes, or when opened on a different device from the one that asked for it. Reset links now work for the full hour the email promises, wherever you open them."
   }
  ]
 }
