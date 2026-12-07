@@ -802,6 +802,31 @@
     "Name every UnyBase price plan with “UnyBase” in it, and other products' plans without it.",
     "Set SYSTEME_PLAN_MATCH in Vercel only if UnyBase's plans ever need a different marker."
    ]
+  },
+  {
+   "id": "2026-12-07-backend-map",
+   "date": "2026-12-07",
+   "type": "new",
+   "area": "Admin",
+   "audiences": [
+    "super_admin",
+    "technical_admin"
+   ],
+   "title": "Backend map: how everything connects",
+   "summary": "Admin, Backend map draws how UnyBase's app, database, payments and email connect, checked against the real code and the live settings. Use it to find where something runs before you change it, or to trace a problem back to its source. Export it as an HTML file or a PDF, or copy the prompt that has an AI keep it up to date.",
+   "details": [
+    "Below the picture: every API route with who can call it and what it touches, and every setting the app reads with whether it is set on Vercel. Values and keys are never shown.",
+    "The map lives in src/lib/backendMap.json. The build now fails if an API route or a setting is missing from it, so it can't quietly go out of date."
+   ],
+   "link": {
+    "href": "/admin/backend-map",
+    "label": "Open the backend map"
+   },
+   "shot": "backend-map",
+   "tourSteps": [
+    "t-backend-map",
+    "a-backend-map"
+   ]
   }
  ]
 }

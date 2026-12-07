@@ -326,6 +326,25 @@ console instead of by logging into their tool.
   audiences) and fails the build if a tour step has no entry. The rule
   for future changes is in `/CLAUDE.md`.
 
+## Phase 14 — Backend map ✅
+
+- Admin → Backend map (`/admin/backend-map`), for super admins and
+  technical admins: one picture of how the Vercel app, the Supabase
+  project, systeme.io, Resend and the customers' own services connect,
+  with every API route and every setting listed below it. Names only;
+  no keys or customer data.
+- `src/lib/backendMap.json` is the single source. `backendMapRender.ts`
+  turns it into the on-page diagram, the exported `.html` file and the
+  print/PDF version, so all three always match. Export PDF opens the
+  print window ("Save as PDF"), so there is no PDF library to maintain.
+- The page carries a copy-paste prompt (`backendMapPrompt.ts`) that has
+  an AI re-check the code and the live Vercel/Supabase setup and edit
+  the JSON.
+- `scripts/check-backend-map.mjs` runs before every build: it fails if an
+  API route or a `process.env` setting is missing from the map (or no
+  longer exists), or if boxes overlap, point nowhere, or look like a
+  secret. `npm run check:map` runs it alone.
+
 ## Phase 5+ (backlog)
 
 - Rebuild `/dashboard/domains` with real domain-management UX.

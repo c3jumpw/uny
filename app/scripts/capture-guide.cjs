@@ -537,6 +537,22 @@ const SHOTS = [
     },
   },
   {
+    id: 'backend-map', vw: 1280, url: '/guide/demo?shot=backend-map', vh: 2400,
+    clip: async (p) => {
+      const tabs = await box(p.locator('nav[aria-label="Admin sections"]'));
+      const prompt = await box(p.locator('[data-guide=map-prompt]'));
+      return { x: 0, y: tabs.y - 16, width: p.viewportSize().width, height: prompt.y + prompt.height + 16 - (tabs.y - 16) };
+    },
+    marks: async (p) => [
+      await box(p.locator('nav[aria-label="Admin sections"]').getByRole('link', { name: 'Backend map' })),
+      await box(p.locator('[data-guide=map-tools]')),
+      await box(p.locator('[data-bm=z-vercel]')),
+      await box(p.locator('[data-bm=z-supabase]')),
+      await box(p.locator('[data-bm=systeme]')),
+      await box(p.locator('[data-guide=map-prompt]')),
+    ],
+  },
+  {
     id: 'whats-new', vw: 1100, url: '/guide/demo?shot=whats-new', vh: 1000,
     clip: async (p) => pad(await box(p.getByRole('dialog')), 24),
     marks: async (p) => {

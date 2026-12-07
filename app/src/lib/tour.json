@@ -1,6 +1,6 @@
 {
  "_comment": "The in-app getting-started tour (/dashboard/tour). Every page route in src/app must be covered by a step's routes or listed in exempt with a reason; every step's shot must exist with callout notes. scripts/check-guide.mjs enforces this on every build. When you ship a new screen or change one, add or update its step here and bump 'updated'.",
- "updated": "2026-12-04",
+ "updated": "2026-12-07",
  "tracks": [
   {
    "id": "client",
@@ -279,6 +279,18 @@
       "href": "/admin/changelog",
       "label": "Open the change log"
      }
+    },
+    {
+     "id": "t-backend-map",
+     "shot": "backend-map",
+     "title": "The backend map",
+     "summary": "Admin, Backend map draws how the app, the database, payments and email connect, and lists every API route and setting. Use it to find where something runs, or to trace a problem back to its source.",
+     "routes": [],
+     "added": "2026-12-07",
+     "link": {
+      "href": "/admin/backend-map",
+      "label": "Open the backend map"
+     }
     }
    ]
   },
@@ -382,6 +394,20 @@
      "link": {
       "href": "/admin/changelog",
       "label": "Open the change log"
+     }
+    },
+    {
+     "id": "a-backend-map",
+     "shot": "backend-map",
+     "title": "The backend map",
+     "summary": "The same map for super admins: export it as an HTML file or a PDF, or copy the prompt that has an AI refresh it after you change how things connect. The build fails if an API route or setting is missing from it.",
+     "routes": [
+      "/admin/backend-map"
+     ],
+     "added": "2026-12-07",
+     "link": {
+      "href": "/admin/backend-map",
+      "label": "Open the backend map"
      }
     }
    ]

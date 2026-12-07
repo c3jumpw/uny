@@ -275,6 +275,17 @@
    "**Open it.** A link to the page that changed, and the code commits behind it."
   ]
  },
+ "backend-map": {
+  "alt": "Admin, Backend map: a toolbar with zoom and export buttons above a diagram of the Vercel app, the Supabase project and the outside services joined by arrows, and a panel with a copyable prompt for updating the map.",
+  "items": [
+   "**Backend map tab.** Next to Change log. Super admins and technical admins see it; clients and shared people don't.",
+   "**Zoom and export.** Zoom in, or fit the map to the page. Export HTML saves one file that opens in any browser; Export PDF opens the print window, where you choose Save as PDF.",
+   "**Vercel.** Everything that runs in the app: the middleware that checks every visit, the open and signed-in API routes, the nightly sweep and the shared code.",
+   "**Supabase.** The database, sign-in and file storage the app uses. Each arrow shows which side talks to which.",
+   "**Outside services.** The orange boxes are other companies' services. systeme.io takes the payments and tells the app by webhook; the key explains the colours.",
+   "**Update with an AI.** Copy this prompt into Claude or any AI that can open the repo. It re-checks the code and the live settings and edits the map file."
+  ]
+ },
  "whats-new": {
   "alt": "The What's new window over the Overview: a count of updates, the current change with its type, title and details, dots for each update, and Next.",
   "items": [

@@ -6,11 +6,13 @@ import { usePathname } from "next/navigation";
 import type { UserRole } from "@/lib/admin";
 
 // Client sites (the kill switch) are super-admin only; technical admins
-// get Subscriptions (their granted workspaces) and the change log.
+// get Subscriptions (their granted workspaces), the change log and the
+// backend map.
 const TABS: Array<{ href: string; label: string; superOnly?: boolean }> = [
   { href: "/admin", label: "Subscriptions" },
   { href: "/admin/sites", label: "Client sites", superOnly: true },
   { href: "/admin/changelog", label: "Change log" },
+  { href: "/admin/backend-map", label: "Backend map" },
 ];
 
 // `current` lets the tour's demo screens show the right tab as active.

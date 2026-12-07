@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/check-guide.mjs",
+    "prebuild": "node scripts/check-guide.mjs && node scripts/check-backend-map.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "check:guide": "node scripts/check-guide.mjs",
+    "check:map": "node scripts/check-backend-map.mjs",
     "capture:guide": "bash scripts/refresh-guide.sh"
   },
   "dependencies": {

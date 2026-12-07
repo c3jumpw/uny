@@ -29,6 +29,10 @@ import type { UserRole } from "@/lib/admin";
 import { ChangelogView } from "@/components/changelog/ChangelogView";
 import { WhatsNewModal } from "@/components/changelog/WhatsNewModal";
 import { audiencesFor, entriesFor } from "@/lib/changelog";
+import backendMapData from "@/lib/backendMap.json";
+import type { BackendMap } from "@/lib/backendMapRender";
+import { buildUpdatePrompt } from "@/lib/backendMapPrompt";
+import { BackendMapView, UpdatePromptPanel } from "@/components/BackendMap";
 
 const ME = "user-jane";
 const DAY = 86_400_000;
@@ -385,6 +389,25 @@ export default async function GuidePreview({
           </p>
         </div>
         <ChangelogView entries={all} freshIds={all.slice(-2).map((e) => e.id)} admin />
+      </Shell>
+    );
+  }
+
+  if (shot === "backend-map") {
+    // The real map and update prompt (they hold no secrets, only names).
+    const map = backendMapData as unknown as BackendMap;
+    return (
+      <Shell role="super_admin" email="admin@unywebs.com">
+        <AdminTabs current="/admin/backend-map" />
+        <div style={{ marginBottom: 20 }}>
+          <h1 style={{ margin: "0 0 6px", fontSize: "1.6rem", fontWeight: 600 }}>Backend map</h1>
+          <p style={{ margin: 0, color: "var(--paper-dim)", maxWidth: 760, lineHeight: 1.6 }}>
+            How the app, the database, payments and email connect. Use it to find where something runs before you
+            change it, or to trace a problem from the screen back to its source. Never shows keys or customer data.
+          </p>
+        </div>
+        <BackendMapView map={map} />
+        <UpdatePromptPanel prompt={buildUpdatePrompt(map.meta)} />
       </Shell>
     );
   }
