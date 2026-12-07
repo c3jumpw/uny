@@ -7,7 +7,7 @@ import { syncAccountWithSysteme } from "@/lib/systemeSync";
 import { contactBilling } from "@/lib/systeme";
 import {
   TAG_ADDED_EVENTS,
-  classifyEvent,
+  classifyProductEvent,
   normaliseEvent,
   pickString,
   pricePlanLabel,
@@ -123,7 +123,8 @@ export async function POST(req: NextRequest) {
     ["email"]
   );
   const pricePlanName = pricePlanLabel(payload);
-  const kind = classifyEvent(eventType, payload);
+  // Other Unywebs products' sales arrive here too; they are logged and ignored.
+  const kind = classifyProductEvent(eventType, payload);
   const customerId = pickString(
     payload,
     ["data", "customer", "id"],

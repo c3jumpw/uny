@@ -787,6 +787,21 @@
    ],
    "title": "Password reset links last the full hour, on any device",
    "summary": "A password reset link could say “expired” after only a few minutes, or when opened on a different device from the one that asked for it. Reset links now work for the full hour the email promises, wherever you open them."
+  },
+  {
+   "id": "2026-12-06-other-products-ignored",
+   "date": "2026-12-06",
+   "type": "fixed",
+   "area": "Billing",
+   "audiences": [
+    "super_admin"
+   ],
+   "title": "Other Unywebs products' sales don't touch UnyBase accounts",
+   "summary": "The systeme.io account sells more than UnyBase, and every sale reaches UnyBase's webhook. Sales and cancellations are now only acted on when the price plan is a UnyBase one (its name contains “UnyBase”), so buying or cancelling a future product can't activate or cancel someone's UnyBase account, or list them under Unmatched payments.",
+   "details": [
+    "Name every UnyBase price plan with “UnyBase” in it, and other products' plans without it.",
+    "Set SYSTEME_PLAN_MATCH in Vercel only if UnyBase's plans ever need a different marker."
+   ]
   }
  ]
 }

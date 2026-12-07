@@ -42,6 +42,15 @@ export const FAILED_TAG = process.env.SYSTEME_FAILED_TAG || "unybase-payment-fai
 // Which systeme.io subscriptions are UnyBase ones (the same contact can
 // pay for other Unywebs products): price plan names containing this.
 const PLAN_NAME_MATCH = (process.env.SYSTEME_PLAN_MATCH || "unybase").toLowerCase();
+
+/**
+ * Whether a systeme.io price plan belongs to UnyBase. The account sells
+ * other Unywebs products too, and their sales reach the same webhooks
+ * and contacts, so everything billing-related is filtered by this.
+ */
+export function isUnyBasePlanName(name: string | null | undefined): boolean {
+  return (name ?? "").toLowerCase().includes(PLAN_NAME_MATCH);
+}
 // Plan and billing-cycle segments, added from the payment details the
 // webhook carries (systeme.io has no automation-rule condition for the
 // price option chosen on a shared order form, so the app does it).
@@ -322,7 +331,7 @@ export async function contactBilling(
           planName: typeof plan.name === "string" ? plan.name : null,
         };
       })
-      .filter((x) => (x.planName ?? "").toLowerCase().includes(PLAN_NAME_MATCH));
+      .filter((x) => isUnyBasePlanName(x.planName));
     const tags = (contact.tags ?? []).map((t) => t.name).filter(Boolean);
     await log({
       userId,

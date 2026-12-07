@@ -1,4 +1,4 @@
-import { PAID_TAGS } from "@/lib/systeme";
+import { PAID_TAGS, isUnyBasePlanName } from "@/lib/systeme";
 import { inferPlanFromText, type Cycle, type PlanId } from "@/lib/plans";
 
 // How a systeme.io webhook event is read. Shared by the webhook (which
@@ -132,5 +132,22 @@ export function planOfEvent(payload: unknown): { plan: PlanId | null; cycle: Cyc
  */
 export function classifyWaitingEvent(eventType: string, payload: unknown): EventKind {
   if (TAG_ADDED_EVENTS.has(eventType)) return "other";
+  return classifyProductEvent(eventType, payload);
+}
+
+/**
+ * A sale event for another Unywebs product (its price plan isn't named
+ * UnyBase). One systeme.io account sells several products and sends
+ * all their sales to the same webhooks; only UnyBase's count here. An
+ * event with no price plan at all is kept, as before.
+ */
+export function isOtherProductEvent(payload: unknown): boolean {
+  const label = pricePlanLabel(payload);
+  return Boolean(label) && !isUnyBasePlanName(label);
+}
+
+/** classifyEvent, ignoring other products' sales. */
+export function classifyProductEvent(eventType: string, payload: unknown): EventKind {
+  if (isOtherProductEvent(payload)) return "other";
   return classifyEvent(eventType, payload);
 }
