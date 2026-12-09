@@ -9,6 +9,7 @@ import {
   type LookupTable,
 } from "@/lib/lookups/catalog";
 import { redactText } from "@/lib/lookups/redact";
+import { RequestLookupForm } from "@/components/RequestLookupForm";
 
 // Vault → Look up (super admins and technical admins). Runs a
 // read-only lookup or a single GET with the key stored on this card,
@@ -74,6 +75,7 @@ export function LookupPanel({
   const [path, setPath] = useState(initial?.explore?.path ?? target.example);
   const [explored, setExplored] = useState<ExploreResult | null>(initial?.explore?.result ?? null);
   const [exploreError, setExploreError] = useState<string | null>(null);
+  const [requesting, setRequesting] = useState(false);
 
   function show(msg: string) {
     setFlash(msg);
@@ -417,6 +419,28 @@ export function LookupPanel({
           ) : null}
         </div>
       </details>
+
+      <div data-guide="lookup-request" style={{ marginTop: 12, paddingTop: 12, borderTop: "1px dashed var(--line)" }}>
+        {requesting ? (
+          <>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+              <strong style={{ fontSize: "0.88rem", flex: 1 }}>Request a lookup</strong>
+              <button type="button" className="btn btn-ghost" style={small} onClick={() => setRequesting(false)}>
+                Cancel
+              </button>
+            </div>
+            <RequestLookupForm integrationId={integration.id} defaultService={provider} />
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setRequesting(true)}
+            style={{ background: "none", border: 0, padding: 0, color: "var(--sky)", cursor: "pointer", fontSize: "0.84rem" }}
+          >
+            Don&apos;t see what you need? Request a lookup
+          </button>
+        )}
+      </div>
     </div>
   );
 }

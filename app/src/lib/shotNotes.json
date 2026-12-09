@@ -287,14 +287,26 @@
   ]
  },
  "vault-lookup": {
-  "alt": "A ClickUp card in the vault with Look up open: a Lists and IDs button, a table of workspaces, spaces, folders and lists with their IDs, Copy for chat and Download CSV buttons, and the API explorer below.",
+  "alt": "A ClickUp card in the vault with Look up open: a Lists and IDs button, a table of workspaces, spaces, folders and lists with their IDs, Copy for chat and Download CSV buttons, and the API explorer and a Request a lookup link below.",
   "items": [
    "**Look up.** On every vault card for super admins, and for technical admins on clients who granted them access. Clients and shared people don't see it.",
    "**Ready-made lookups.** One click asks the service for names and IDs with the key on this card. The key stays on UnyBase's server and is never shown.",
    "**Copy for chat.** Copies the table as plain text to paste into Claude when you build an app. Download CSV saves the same rows; the filter narrows both.",
    "**Click an ID to copy it.** Workspace, space, folder and list IDs each copy on their own.",
    "**What it can't see.** A token sees only what its owner can see, and archived items are left out. A partial answer says so.",
-   "**API explorer.** For anything else: one read-only GET, to this service only. Endpoints that return secret values are blocked, and every request goes in the card's history."
+   "**API explorer.** For anything else: one read-only GET, to this service only. Endpoints that return secret values are blocked, and every request goes in the card's history.",
+   "**Request a lookup.** Not here? Ask for it. Super admins get an email and decide, and you get one back."
+  ]
+ },
+ "requests": {
+  "alt": "Admin, Integration requests: a Request an integration box, status filters, and request cards for Airtable, Stripe and ClickUp with their status and Approve, Decline and Copy build prompt buttons.",
+  "items": [
+   "**Integration requests tab.** Super admins see every request; technical admins see their own.",
+   "**Request an integration.** For a program or lookup UnyBase doesn't have yet. You can also ask from a vault card's Look up panel.",
+   "**Filter.** Open shows what still needs a decision or a build.",
+   "**Status.** New, Reviewing, Approved, Declined or Built. The requester gets an email at each decision.",
+   "**Decide.** Mark reviewing, Approve or Decline. A note you add goes to the requester by email.",
+   "**Copy build prompt.** Paste it into Claude to build the request the same safe way as the existing lookups, then press Mark built."
   ]
  },
  "connector": {

@@ -60,6 +60,10 @@ export function redactText(text: string, secrets: Array<string | null | undefine
     hidden++;
     return `${keep}${HIDDEN}`;
   });
+  out = out.replace(CONN_PASSWORD, (_m, keep: string) => {
+    hidden++;
+    return `${keep}${HIDDEN}@`;
+  });
   // "secret_field": "value" inside text that isn't parsed as JSON.
   out = out.replace(JSON_SECRET_FIELD, (m, keep: string) => {
     if (m.endsWith(`"${HIDDEN}"`)) return m;
@@ -68,6 +72,9 @@ export function redactText(text: string, secrets: Array<string | null | undefine
   });
   return { text: out, hidden };
 }
+
+// postgres://user:PASSWORD@host → postgres://user:[hidden]@host
+const CONN_PASSWORD = /\b((?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|amqps?):\/\/[^:@\/\s]+:)[^@\/\s]+@/gi;
 
 export function redactJson(value: unknown, secrets: Array<string | null | undefined> = []): { value: unknown; hidden: number } {
   let hidden = 0;

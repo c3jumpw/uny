@@ -48,6 +48,13 @@ export const LOOKUPS: Partial<Record<IntegrationType, LookupInfo[]>> = {
       description: "Every tag in the systeme.io account, with its ID.",
     },
   ],
+  postgres: [
+    {
+      id: "postgres.schema",
+      label: "Tables and columns",
+      description: "Every table and view with its columns and types, over a read-only connection. No rows are read.",
+    },
+  ],
   supabase: [
     {
       id: "supabase.tables",
@@ -108,6 +115,9 @@ const FIXED_ORIGINS: Partial<Record<IntegrationType, { origin: string; example: 
 export type ExplorerTarget = { origin: string | null; example: string; problem?: string };
 
 export function explorerTarget(type: IntegrationType, baseUrl: string | null): ExplorerTarget {
+  if (type === "postgres") {
+    return { origin: null, example: "/", problem: "A database has no web API to explore. Use the Tables and columns lookup above." };
+  }
   const fixed = FIXED_ORIGINS[type];
   if (fixed) return { origin: fixed.origin, example: fixed.example };
   const safe = safeOrigin(baseUrl);

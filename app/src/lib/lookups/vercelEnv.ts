@@ -8,7 +8,7 @@
 // Secret (write-only after saving); "encrypted" is a readable Config
 // value. Secrets are allowed in every environment.
 
-import { LookupError } from "./run";
+import { LookupError } from "./errors";
 
 export const ENV_TARGETS = ["production", "preview", "development"] as const;
 export type EnvTarget = (typeof ENV_TARGETS)[number];

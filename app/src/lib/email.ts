@@ -112,7 +112,10 @@ export type TemplateName =
   | "payment_unmatched_client"
   | "payment_unmatched_admin"
   | "subscription_cancelled_client"
-  | "subscription_cancelled_admin";
+  | "subscription_cancelled_admin"
+  | "integration_request_received"
+  | "integration_request_admin"
+  | "integration_request_update";
 
 type Built = { subject: string; html: string };
 
@@ -561,6 +564,53 @@ export function buildTemplate(
           ctaUrl: `${APP_URL}/admin`,
         }),
       };
+
+    case "integration_request_received":
+      return {
+        subject: `Request received: ${vars.service ?? "an integration"}`,
+        html: shell({
+          heading: "We got your integration request",
+          body: `<p style="margin:0 0 12px;">You asked for <strong style="color:#e8eef7;">${esc(vars.service)}</strong> (${vars.access === "write" ? "reads and changes something" : "read-only"}):</p>
+                 <p style="margin:0 0 12px;padding:10px 14px;border-left:3px solid #5aa9e6;background:#0a1220;color:#c9d5e4;">${esc(vars.need)}</p>
+                 <p style="margin:0;">A super admin will review it. You'll get an email when it's decided, and you can follow it in Admin, Integration requests.</p>`,
+          ctaLabel: "See your requests",
+          ctaUrl: `${APP_URL}/admin/requests`,
+        }),
+      };
+
+    case "integration_request_admin":
+      return {
+        subject: `New integration request: ${vars.service ?? "a service"}`,
+        html: shell({
+          heading: "A new integration request needs a decision",
+          body: `<p style="margin:0 0 12px;"><strong style="color:#e8eef7;">${esc(vars.requester)}</strong> asked for <strong style="color:#e8eef7;">${esc(vars.service)}</strong> (${vars.access === "write" ? "reads and changes something" : "read-only"})${vars.card ? ` from the vault card &ldquo;${esc(vars.card)}&rdquo;` : ""}:</p>
+                 <p style="margin:0 0 12px;padding:10px 14px;border-left:3px solid #f2a93b;background:#0a1220;color:#c9d5e4;">${esc(vars.need)}</p>
+                 ${vars.docs ? `<p style="margin:0 0 12px;">Docs: <a href="${esc(vars.docs)}" style="color:#5aa9e6;">${esc(vars.docs)}</a></p>` : ""}
+                 <p style="margin:0;">Review it, then approve or decline. An approved request comes with a build prompt to paste into Claude.</p>`,
+          ctaLabel: "Review the request",
+          ctaUrl: `${APP_URL}/admin/requests`,
+        }),
+      };
+
+    case "integration_request_update": {
+      const what: Record<string, string> = {
+        reviewing: "is being reviewed",
+        approved: "was approved and will be built",
+        declined: "was declined",
+        built: "is built and ready to use",
+      };
+      return {
+        subject: `${vars.service ?? "Your request"}: ${vars.status === "built" ? "ready to use" : vars.status ?? "updated"}`,
+        html: shell({
+          heading: `Your ${esc(vars.service)} request ${what[vars.status ?? ""] ?? "was updated"}`,
+          body: `<p style="margin:0 0 12px;">You asked for: ${esc(vars.need)}</p>
+                 ${vars.note ? `<p style="margin:0 0 12px;padding:10px 14px;border-left:3px solid #5aa9e6;background:#0a1220;color:#c9d5e4;">${esc(vars.note)}</p>` : ""}
+                 <p style="margin:0;">${vars.status === "built" ? "Open a vault card's Look up to use it." : `Decided by ${esc(vars.decidedBy)}.`}</p>`,
+          ctaLabel: vars.status === "built" ? "Open the vault" : "See your requests",
+          ctaUrl: `${APP_URL}${vars.status === "built" ? "/dashboard/vault" : "/admin/requests"}`,
+        }),
+      };
+    }
 
     case "grant_revoked":
       return {

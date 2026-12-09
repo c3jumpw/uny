@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { checkIntegration } from "@/lib/lookups/health";
 import { decryptCredential } from "@/lib/crypto";
-import { runHealthCheck, type IntegrationType, type AuthScheme } from "@/lib/integrations";
+import { type IntegrationType, type AuthScheme } from "@/lib/integrations";
 
 // Run live health checks.
 //
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
           };
         }
       }
-      const result = await runHealthCheck(
+      const result = await checkIntegration(
         row.integration_type,
         credential,
         row.base_url,

@@ -24,6 +24,8 @@ import { ConnectorPageBody } from "@/components/ConnectorPage";
 import type { ConnectorSessionView } from "@/components/ConnectorClient";
 import { ConnectApproval } from "@/components/ConnectApproval";
 import { AuthShell } from "@/components/AuthShell";
+import { IntegrationRequestsClient, RequestsHeader } from "@/components/IntegrationRequestsClient";
+import type { IntegrationRequest } from "@/lib/integrationRequests";
 import { AdminTabs } from "@/components/AdminTabs";
 import { AdminSubscriptionsView, type AdminRow, type ActionRow, type SyncRow } from "@/components/AdminSubscriptionsView";
 import type { UnmatchedRow } from "@/components/UnmatchedPayments";
@@ -179,6 +181,15 @@ const CONNECTOR_SESSIONS: ConnectorSessionView[] = [
   { id: "c1", user_email: "alex@brightcode.dev", client_name: "Claude", created_at: at(-6), last_used_at: at(-0.05), refresh_expires_at: at(29.9), revoked_at: null, revoked_reason: null },
   { id: "c2", user_email: "admin@unywebs.com", client_name: "Claude", created_at: at(-2), last_used_at: at(-1), refresh_expires_at: at(29), revoked_at: null, revoked_reason: null },
   { id: "c3", user_email: "alex@brightcode.dev", client_name: "Claude", created_at: at(-20), last_used_at: at(-9), refresh_expires_at: at(21), revoked_at: at(-6), revoked_reason: "Disconnected in UnyBase." },
+];
+
+// Admin → Integration requests.
+const reqBase = { requested_by: "user-alex", integration_id: null, integration_name: null, docs_url: null, decision_note: null, decided_by_email: null, decided_at: null };
+const REQUESTS: IntegrationRequest[] = [
+  { ...reqBase, id: "r1", requested_by_email: "alex@brightcode.dev", integration_name: "Acme Airtable key", service: "Airtable", need: "List every base and table with their IDs, so I can connect the client's intake form without guessing.", access: "read", docs_url: "https://airtable.com/developers/web/api/introduction", status: "new", created_at: at(-0.2), updated_at: at(-0.2) },
+  { ...reqBase, id: "r2", requested_by_email: "alex@brightcode.dev", service: "Stripe", need: "List products and their price IDs for the storefront checkout.", access: "read", status: "reviewing", decided_by_email: "admin@unywebs.com", decided_at: at(-1), created_at: at(-2), updated_at: at(-1) },
+  { ...reqBase, id: "r3", requested_by_email: "sam@brightcode.dev", service: "ClickUp", need: "Create a project list from our template when a new client signs up.", access: "write", status: "approved", decision_note: "Approved. Build it as a confirmed action like Send to Vercel.", decided_by_email: "admin@unywebs.com", decided_at: at(-3), created_at: at(-5), updated_at: at(-3) },
+  { ...reqBase, id: "r4", requested_by_email: "sam@brightcode.dev", service: "Client databases", need: "Run any SQL query on a client's database.", access: "write", status: "declined", decision_note: "Too broad. Use the database Tables and columns lookup, and request a specific read if you need more.", decided_by_email: "admin@unywebs.com", decided_at: at(-6), created_at: at(-7), updated_at: at(-6) },
 ];
 
 const EVENTS: Record<string, IntegrationEvent[]> = {
@@ -550,6 +561,16 @@ export default async function GuidePreview({
           canLookup
           initialLookup={{ id: "i9", table: CLICKUP_LOOKUP }}
         />
+      </Shell>
+    );
+  }
+
+  if (shot === "requests") {
+    return (
+      <Shell role="super_admin" email="admin@unywebs.com">
+        <AdminTabs current="/admin/requests" />
+        <RequestsHeader isSuper />
+        <IntegrationRequestsClient requests={REQUESTS} isSuper demo />
       </Shell>
     );
   }

@@ -19,7 +19,7 @@ export const SERVER_INFO = { name: "unybase", title: "UnyBase", version: "1.0.0"
 
 export const INSTRUCTIONS =
   "UnyBase is Unywebs' vault for the API keys behind client apps. Use list_credentials to find a credential and its id, " +
-  "then run_lookup to get IDs (ClickUp lists, GitHub repositories, Vercel projects, systeme.io tags, Supabase tables), " +
+  "then run_lookup to get IDs (ClickUp lists, GitHub repositories, Vercel projects, systeme.io tags, Supabase and Postgres tables), " +
   "or explore_api for one read-only GET to that service. Keys are never returned, nothing can be changed, and every " +
   "lookup is recorded in the credential's history in UnyBase. get_backend_map describes how UnyBase itself is built.";
 
@@ -57,7 +57,7 @@ export const TOOLS = [
     name: "run_lookup",
     title: "Run a lookup",
     description:
-      "Run a ready-made, read-only lookup with a stored credential and get a table of names and IDs. clickup.hierarchy: workspaces, spaces, folders and lists with IDs. github.repos: repositories. vercel.projects: teams and projects. systeme.tags: tags. supabase.tables: tables and columns (needs a service role or secret key). The key stays in UnyBase.",
+      "Run a ready-made, read-only lookup with a stored credential and get a table of names and IDs. clickup.hierarchy: workspaces, spaces, folders and lists with IDs. github.repos: repositories. vercel.projects: teams and projects. systeme.tags: tags. supabase.tables: tables and columns (needs a service role or secret key). postgres.schema: a database's tables and columns over a read-only connection, never rows. The key stays in UnyBase.",
     inputSchema: {
       type: "object",
       properties: {

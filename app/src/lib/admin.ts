@@ -40,6 +40,11 @@ function emailsFromEnv(varName: string): string[] {
     .filter(Boolean);
 }
 
+// Who gets admin notification emails (e.g. integration requests).
+export function superAdminEmails(): string[] {
+  return emailsFromEnv("SUPER_ADMIN_EMAILS");
+}
+
 export function getUserRole(email: string | null | undefined): UserRole {
   if (!email) return "client";
   const e = email.toLowerCase();

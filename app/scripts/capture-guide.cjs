@@ -527,6 +527,7 @@ const SHOTS = [
         await box(card.getByRole('button', { name: '901700311' })),
         await box(card.locator('[data-guide=lookup-results] ul')),
         await box(card.locator('[data-guide=lookup-explorer] summary')),
+        await box(card.locator('[data-guide=lookup-request] button')),
       ];
     },
   },
@@ -568,6 +569,24 @@ const SHOTS = [
         await box(card.locator('[data-guide=send-confirm]')),
       ];
     },
+  },
+
+  // ---- Integration requests -----------------------------------------
+  {
+    id: 'requests', vw: 1280, url: '/guide/demo?shot=requests', vh: 2200,
+    clip: async (p) => {
+      const tabs = await box(p.locator('nav[aria-label="Admin sections"]'));
+      const last = await box(p.locator('article').last());
+      return { x: 0, y: tabs.y - 16, width: p.viewportSize().width, height: last.y + last.height + 16 - (tabs.y - 16) };
+    },
+    marks: async (p) => [
+      await box(p.locator('nav[aria-label="Admin sections"]').getByRole('link', { name: 'Integration requests' })),
+      await box(p.locator('[data-guide=requests-new]').getByRole('button', { name: 'New request' })),
+      await box(p.locator('[data-guide=requests-filter]')),
+      await box(p.locator('[data-guide=request-status]')),
+      await box(p.locator('[data-guide=request-actions]')),
+      await box(p.locator('[data-guide=request-prompt]')),
+    ],
   },
 
   // ---- Claude connector ----------------------------------------------

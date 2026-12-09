@@ -17,6 +17,10 @@ import {
   type LookupTable,
 } from "./catalog";
 import { redactJson, redactText } from "./redact";
+import { LookupError } from "./errors";
+import { postgresSchema } from "./postgres";
+
+export { LookupError };
 
 export type LookupContext = {
   type: IntegrationType;
@@ -27,7 +31,6 @@ export type LookupContext = {
   providerName: string;
 };
 
-export class LookupError extends Error {}
 
 // ---- Requests ----
 
@@ -433,7 +436,28 @@ async function supabaseTables(ctx: LookupContext, budget: Budget): Promise<Looku
   );
 }
 
+async function postgresTables(ctx: LookupContext, budget: Budget): Promise<LookupTable> {
+  budget.requests++;
+  const r = await postgresSchema(ctx.credential);
+  const notes = [
+    "Read over a read-only connection. Only the structure is read, never any rows.",
+    "Only tables the connection's user has access to are listed.",
+  ];
+  if (r.truncated) notes.unshift("Showing the first 2,000 tables and views.");
+  return table(
+    "postgres.schema",
+    "Database tables and columns",
+    [{ label: "Schema" }, { label: "Name" }, { label: "Kind" }, { label: "Columns" }, { label: "Column names and types" }],
+    r.rows,
+    notes,
+    r.truncated,
+    budget,
+    [ctx.credential]
+  );
+}
+
 const RUNNERS: Record<string, (ctx: LookupContext, budget: Budget) => Promise<LookupTable>> = {
+  "postgres.schema": postgresTables,
   "clickup.hierarchy": clickupHierarchy,
   "github.repos": githubRepos,
   "vercel.projects": vercelProjects,

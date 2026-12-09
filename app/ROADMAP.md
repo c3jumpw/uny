@@ -394,6 +394,23 @@ console instead of by logging into their tool.
   `sensitive`) with a stored Vercel token, after a confirm step; logged
   on both cards; no redeploy (`src/lib/lookups/vercelEnv.ts`).
 
+## Phase 17 — Integration requests and the database lookup ✅
+
+- Admin → Integration requests (`/admin/requests`) and a Request a
+  lookup form in the vault's Look up panel. Super and technical admins
+  ask; super admins mark reviewing, approve, decline (with a note) or
+  built. Emails (Resend, logged in notifications): received → requester,
+  new request → every SUPER_ADMIN_EMAILS address, each decision →
+  requester. `integration_requests` table (RLS on, service role only;
+  migration phase 17, applied). Approved requests carry a build prompt
+  (`src/lib/integrationRequests.ts`) for Claude.
+- New vault provider `postgres` (connection string). `postgres.schema`
+  lookup and the health check (`src/lib/lookups/postgres.ts`, `pg`
+  driver): DNS-checked public host only, connect timeout, READ ONLY
+  transaction with statement timeout, fixed information_schema query,
+  never row data. Health checks go through `lib/lookups/health.ts`
+  (route and nightly sweep). Available through the Claude connector.
+
 ## Phase 5+ (backlog)
 
 - Rebuild `/dashboard/domains` with real domain-management UX.

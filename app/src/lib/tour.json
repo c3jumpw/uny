@@ -338,6 +338,20 @@
      "summary": "When you press Connect in Claude, UnyBase opens and shows who is asking and what it will be able to do. Approve only if you started it yourself, and you're sent straight back to Claude.",
      "routes": [],
      "added": "2026-12-09"
+    },
+    {
+     "id": "t-requests",
+     "shot": "requests",
+     "title": "Request an integration",
+     "summary": "When UnyBase can't look something up yet, ask for it from a vault card's Look up panel or Admin, Integration requests. Super admins get an email, then approve or decline; the requester gets an email with the decision. Approved requests come with a build prompt for Claude.",
+     "routes": [
+      "/admin/requests"
+     ],
+     "added": "2026-12-09",
+     "link": {
+      "href": "/admin/requests",
+      "label": "Open integration requests"
+     }
     }
    ]
   },

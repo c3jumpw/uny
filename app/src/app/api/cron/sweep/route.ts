@@ -1,8 +1,8 @@
+import { checkIntegration } from "@/lib/lookups/health";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { decryptCredential } from "@/lib/crypto";
 import {
-  runHealthCheck,
   expiryState,
   type IntegrationType,
   type AuthScheme,
@@ -162,7 +162,7 @@ export async function GET(req: NextRequest) {
             detail:
               "Stored credential could not be decrypted. The encryption key may have changed; re-enter the credential.",
           }
-        : await runHealthCheck(row.integration_type, credential, row.base_url, {
+        : await checkIntegration(row.integration_type, credential, row.base_url, {
             scheme: row.auth_scheme ?? "bearer",
             paramName: row.auth_param_name,
           });

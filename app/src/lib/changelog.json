@@ -934,6 +934,66 @@
     "href": "/dashboard/vault",
     "label": "Open Vault"
    }
+  },
+  {
+   "id": "2026-12-09-integration-requests",
+   "date": "2026-12-09",
+   "type": "new",
+   "area": "Admin",
+   "audiences": [
+    "super_admin",
+    "technical_admin"
+   ],
+   "title": "Request an integration",
+   "summary": "When UnyBase can't look something up yet (a new program, a database, or something that changes data), ask for it from a vault card's Look up panel or Admin, Integration requests. Super admins get an email and approve or decline, and the requester gets an email with the decision.",
+   "details": [
+    "Super admins see every request; technical admins see their own.",
+    "An approved request comes with a build prompt to paste into Claude, which builds it the same safe way as the existing lookups. Mark it Built when it's done and the requester is told."
+   ],
+   "link": {
+    "href": "/admin/requests",
+    "label": "Open integration requests"
+   },
+   "shot": "requests",
+   "tourSteps": [
+    "t-requests"
+   ]
+  },
+  {
+   "id": "2026-12-09-database-lookup",
+   "date": "2026-12-09",
+   "type": "new",
+   "area": "Vault",
+   "audiences": [
+    "super_admin",
+    "technical_admin"
+   ],
+   "title": "Look up a database's tables",
+   "summary": "Store a PostgreSQL connection string in the vault and Look up lists every table and view with its columns and types, over a read-only connection. No rows are ever read. It works through the Claude connector too.",
+   "details": [
+    "Works with Neon, Railway, AWS RDS, Supabase's connection pooler and other hosted PostgreSQL. Addresses on private networks are refused.",
+    "If the database uses its own certificate (Supabase direct connections, AWS RDS), add ?sslmode=no-verify to the connection string.",
+    "Supabase direct connection strings only work over IPv6, which UnyBase's servers can't reach, so use the pooler string instead."
+   ],
+   "link": {
+    "href": "/dashboard/vault",
+    "label": "Open Vault"
+   }
+  },
+  {
+   "id": "2026-12-09-database-credentials",
+   "date": "2026-12-09",
+   "type": "improved",
+   "area": "Vault",
+   "audiences": [
+    "client"
+   ],
+   "title": "Keep database connections in the vault",
+   "summary": "You can now store a PostgreSQL connection string in the vault, like any other key. UnyBase checks every night that it still connects, using a read-only connection that never reads your data.",
+   "link": {
+    "href": "/dashboard/vault",
+    "label": "Open Vault"
+   }
   }
  ]
 }

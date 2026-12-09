@@ -18,6 +18,7 @@ export type IntegrationType =
   | "systeme_io"
   | "clickup"
   | "vercel"
+  | "postgres"
   | "generic_http"
   | "custom";
 
@@ -111,6 +112,13 @@ export const PROVIDERS: Record<
     needsBaseUrl: false,
     hasExpiry: true,
     hint: "Checked against GET /v2/user.",
+  },
+  postgres: {
+    label: "PostgreSQL database",
+    credentialLabel: "Connection string",
+    needsBaseUrl: false,
+    hasExpiry: false,
+    hint: "postgresql://user:password@host:5432/database. Checked over a read-only connection; UnyBase only ever reads the table structure, never rows. If the database uses its own certificate (Supabase direct, AWS RDS), add ?sslmode=no-verify.",
   },
   generic_http: {
     label: "Generic HTTP",
@@ -269,6 +277,12 @@ export async function runHealthCheck(
           };
         return { status: "degraded", detail: `Returned ${res.status}.` };
       }
+
+      case "postgres":
+        // Needs a database driver, so it's checked server-side by
+        // lib/lookups/health.ts rather than here (this file is also
+        // used in the browser).
+        return { status: "unknown", detail: "Checked by the server." };
 
       case "generic_http": {
         if (!baseUrl) return { status: "unknown", detail: "No health check URL set." };
