@@ -827,6 +827,47 @@
     "t-backend-map",
     "a-backend-map"
    ]
+  },
+  {
+   "id": "2026-12-09-vault-lookups",
+   "date": "2026-12-09",
+   "type": "new",
+   "area": "Vault",
+   "audiences": [
+    "super_admin",
+    "technical_admin"
+   ],
+   "title": "Look up IDs with a stored key",
+   "summary": "Vault cards now have a Look up button for super admins and technical admins. It asks ClickUp, GitHub, Vercel, systeme.io or Supabase for names and IDs, such as list, repository and project IDs, using the key already saved on the card. You don't run terminal commands or paste a key into a chat, and the key stays on UnyBase's server.",
+   "details": [
+    "ClickUp: every workspace, space, folder and list with their IDs, including lists outside folders. GitHub: repositories. Vercel: teams and projects. systeme.io: tags. Supabase: tables and columns (needs a service role or secret key).",
+    "Copy for chat puts the table on your clipboard as plain text to paste into Claude; Download CSV saves it.",
+    "The API explorer sends one read-only GET to that service for anything else. It can't change anything or call anywhere else, it blocks endpoints that return secret values, and anything key-shaped in an answer is hidden.",
+    "Each lookup and request is added to the card's history with who ran it."
+   ],
+   "link": {
+    "href": "/dashboard/vault",
+    "label": "Open Vault"
+   },
+   "shot": "vault-lookup",
+   "tourSteps": [
+    "t-vault-lookup"
+   ]
+  },
+  {
+   "id": "2026-12-09-vault-lookups-clients",
+   "date": "2026-12-09",
+   "type": "improved",
+   "area": "Vault",
+   "audiences": [
+    "client"
+   ],
+   "title": "See when your agency uses a key to look something up",
+   "summary": "If you've given a technical admin access in Settings, they can now use a key in your vault to look up names and IDs, like your ClickUp list IDs, without seeing the key itself. They can only read, never change anything, and each use appears in that credential's history.",
+   "link": {
+    "href": "/dashboard/vault",
+    "label": "Open Vault"
+   }
   }
  ]
 }

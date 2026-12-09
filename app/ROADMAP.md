@@ -345,6 +345,30 @@ console instead of by logging into their tool.
   longer exists), or if boxes overlap, point nowhere, or look like a
   secret. `npm run check:map` runs it alone.
 
+## Phase 15 — Vault lookups ✅
+
+- Vault → Look up on each card, for super admins and technical admins
+  (env-var role, plus RLS: a technical admin needs a live grant). Runs
+  read-only lookups with the stored key on the server; the key never
+  reaches the browser. `POST /api/integrations/lookup`.
+- Lookups (`src/lib/lookups/run.ts`): ClickUp workspace → space →
+  folder → list with IDs (including folderless lists), GitHub repos,
+  Vercel teams and projects (only names and IDs are picked; env values
+  dropped), systeme.io tags, Supabase tables and columns (service role
+  or secret key). Request budget (85 requests, 45 s) and one retry on
+  429 so ClickUp's rate limit and the 60 s function limit hold.
+- API explorer: one GET to the provider's fixed origin (or the saved
+  https URL for custom/generic, never a private address), no redirects
+  followed, Vercel env and GitHub secret endpoints and `decrypt`-style
+  queries refused, answers over 1 MB of JSON withheld.
+- `src/lib/lookups/redact.ts` hides the key itself, secret-named
+  fields, env-shaped values and known token formats in every answer,
+  and again in Copy for chat and CSV.
+- Every run is logged in `integration_events` (`lookup_run`,
+  `api_explored`), so clients see it in the card's history.
+- Next (step 3, needs sign-off): expose the same lookups to Claude as a
+  UnyBase connector, so builds can ask UnyBase directly.
+
 ## Phase 5+ (backlog)
 
 - Rebuild `/dashboard/domains` with real domain-management UX.

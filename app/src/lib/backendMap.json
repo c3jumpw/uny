@@ -3,8 +3,8 @@
   "meta": {
     "title": "UnyBase backend map",
     "summary": "One Next.js app on Vercel talks to one shared Supabase project. systeme.io takes the payments and tells the app by webhook. A nightly sweep at 07:00 UTC re-checks everything, because systeme.io sends nothing for renewals or failed payments.",
-    "checkedOn": "2026-12-07",
-    "commit": "1872615",
+    "checkedOn": "2026-12-09",
+    "commit": "295473c",
     "liveSources": ["Vercel projects, domains, deployments and setting names", "Supabase tables, functions, triggers, buckets and extensions"]
   },
   "canvas": { "w": 1920, "h": 1424 },
@@ -36,7 +36,7 @@
     { "id": "pages", "kind": "vercel", "x": 888, "y": 264, "w": 380, "h": 152, "title": "Pages", "text": "Login, signup, plans, dashboard (vault, domains, changes, team), admin, onboarding, invite and the guide. They read data as the signed-in person, so Row Level Security applies." },
     { "id": "api-user", "kind": "vercel", "x": 888, "y": 464, "w": 380, "h": 152, "title": "API · signed-in people", "text": "billing select and check, integrations, vault shares, domains, changes, grants, changelog seen. Most run as the person (RLS); billing and grants also use the service role." },
     { "id": "api-admin", "kind": "vercel", "x": 888, "y": 664, "w": 380, "h": 152, "title": "API · admin", "text": "Super admin only: exempt, trial, sites, payments, systeme-sync. Technical admins too: import, cutoff. Uses the service role; every action is logged in admin_actions." },
-    { "id": "libs", "kind": "vercel", "x": 888, "y": 864, "w": 380, "h": 152, "title": "Shared code (src/lib)", "text": "systeme, systemeSync, systemeEvents, paymentMatching, billing, subscriptionStatus, access, email, crypto, integrations, plans, admin (roles from settings)." },
+    { "id": "libs", "kind": "vercel", "x": 888, "y": 864, "w": 380, "h": 152, "title": "Shared code (src/lib)", "text": "systeme, systemeSync, systemeEvents, paymentMatching, billing, subscriptionStatus, access, email, crypto, integrations, lookups, plans, admin (roles from settings)." },
 
     { "id": "auth", "kind": "supabase", "x": 1504, "y": 264, "w": 392, "h": 120, "title": "Auth", "text": "Sign-in, sign-up, confirm and reset. A trigger on new users creates their api_keys and subscription_status rows (never_paid)." },
     { "id": "tables", "kind": "supabase", "x": 1504, "y": 408, "w": 392, "h": 218, "title": "Tables in use", "text": "Billing and access: subscription_status, subscription_events, systeme_sync_log, admin_actions, notifications, technical_admin_grants. Customer data: integrations (encrypted), integration_events, vault_shares, domains, change_requests. Licences: licensed_sites, api_keys. All have Row Level Security." },
@@ -46,7 +46,7 @@
     { "id": "smtp", "kind": "outside", "x": 1540, "y": 24, "w": 320, "h": 160, "title": "Auth email (custom SMTP)", "text": "Confirm and reset emails from accounts@go-unybase.unywebs.com. The provider is set in Supabase, so it can't be checked from code." },
     { "id": "systeme-api", "kind": "outside", "x": 600, "y": 1104, "w": 250, "h": 176, "title": "systeme.io API", "text": "Contacts, tags and subscriptions, read and written with the app's API key. The source of truth for who is paying. Same account as the checkout." },
     { "id": "resend", "kind": "outside", "x": 874, "y": 1104, "w": 250, "h": 176, "title": "Resend", "text": "Every email the app sends, from EMAIL_FROM. Each send is logged in notifications with a dedupe key, so nothing goes twice." },
-    { "id": "customer-services", "kind": "outside", "x": 1148, "y": 1104, "w": 250, "h": 176, "title": "Customers' own services", "text": "Health checks call GitHub, Vercel, ClickUp and systeme.io with each customer's decrypted key." },
+    { "id": "customer-services", "kind": "outside", "x": 1148, "y": 1104, "w": 250, "h": 176, "title": "Customers' own services", "text": "Health checks and admin lookups call GitHub, Vercel, ClickUp, systeme.io and Supabase with each customer's decrypted key. Read-only." },
     { "id": "other-projects", "kind": "vercel", "x": 1480, "y": 1104, "w": 440, "h": 170, "title": "Other Vercel projects", "text": "tryunybase.unywebs.com: the product site, whose buttons link to /signup and /login. unywebs.com: the website. admin.unywebs.com: its editor. The website and editor read and write the site tables here. All four projects deploy on a push to main in GitHub c3jumpw/uny." }
   ],
   "edges": [
@@ -90,6 +90,7 @@
     { "path": "grants", "who": "Signed-in person", "uses": "technical_admin_grants, find_technical_admin_by_email, email_for_user", "callsOut": "Resend" },
     { "path": "integrations", "who": "Signed-in person", "uses": "integrations, integration_events", "callsOut": "customers' own services" },
     { "path": "integrations/health", "who": "Signed-in person", "uses": "integrations, integration_events", "callsOut": "customers' own services" },
+    { "path": "integrations/lookup", "who": "Super admins, and technical admins with a grant (and RLS)", "uses": "integrations, integration_events", "callsOut": "customers' own services (read-only GETs)" },
     { "path": "integrations/reveal", "who": "Signed-in person", "uses": "integrations, integration_events", "callsOut": "" },
     { "path": "license/status", "who": "A client site with its unyl_ key", "uses": "license_status (reads licensed_sites)", "callsOut": "" },
     { "path": "vault/shares", "who": "Signed-in person", "uses": "vault_shares", "callsOut": "Resend" },

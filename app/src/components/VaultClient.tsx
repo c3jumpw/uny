@@ -2,6 +2,8 @@
 
 import { useState, useMemo } from "react";
 import { RevealCredential } from "@/components/RevealCredential";
+import { LookupPanel } from "@/components/LookupPanel";
+import type { ExploreResult, LookupTable } from "@/lib/lookups/catalog";
 import { useRouter } from "next/navigation";
 import {
   PROVIDERS,
@@ -63,14 +65,21 @@ export function VaultClient({
   currentUserId,
   ownerEmails,
   events,
+  canLookup = false,
+  initialLookup,
 }: {
   integrations: Integration[];
   currentUserId?: string | null;
   ownerEmails?: Record<string, string>;
   events?: Record<string, IntegrationEvent[]>;
+  // Super admins and technical admins get the Look up action.
+  canLookup?: boolean;
+  // Demo screens only: open one card's lookup with a ready answer.
+  initialLookup?: { id: string; table?: LookupTable; explore?: { path: string; result: ExploreResult } };
 }) {
   const router = useRouter();
   const [form, setForm] = useState<FormState | null>(null);
+  const [lookupOpen, setLookupOpen] = useState<string | null>(initialLookup?.id ?? null);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [systemFilter, setSystemFilter] = useState<string>("all");
@@ -497,6 +506,19 @@ export function VaultClient({
                   </div>
 
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {canLookup ? (
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        data-guide="lookup-button"
+                        onClick={() => setLookupOpen(lookupOpen === i.id ? null : i.id)}
+                        aria-expanded={lookupOpen === i.id}
+                        title="Find IDs and other details with this key, without revealing it"
+                        style={{ padding: "6px 12px", fontSize: "0.8rem" }}
+                      >
+                        Look up
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       className="btn btn-ghost"
@@ -526,6 +548,13 @@ export function VaultClient({
                     </button>
                   </div>
                 </div>
+                {canLookup && lookupOpen === i.id ? (
+                  <LookupPanel
+                    integration={i}
+                    onClose={() => setLookupOpen(null)}
+                    initial={initialLookup?.id === i.id ? initialLookup : undefined}
+                  />
+                ) : null}
               </div>
             );
           })}

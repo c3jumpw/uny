@@ -1,6 +1,6 @@
 {
  "_comment": "The in-app getting-started tour (/dashboard/tour). Every page route in src/app must be covered by a step's routes or listed in exempt with a reason; every step's shot must exist with callout notes. scripts/check-guide.mjs enforces this on every build. When you ship a new screen or change one, add or update its step here and bump 'updated'.",
- "updated": "2026-12-07",
+ "updated": "2026-12-09",
  "tracks": [
   {
    "id": "client",
@@ -241,6 +241,18 @@
      "summary": "Once a client grants you access in their Settings, their credentials, domains and change requests appear in your own pages, labelled with their email.",
      "routes": [],
      "added": "2026-11-18",
+     "link": {
+      "href": "/dashboard/vault",
+      "label": "Open Vault"
+     }
+    },
+    {
+     "id": "t-vault-lookup",
+     "shot": "vault-lookup",
+     "title": "Look up IDs with a client's key",
+     "summary": "Look up on a vault card asks ClickUp, GitHub, Vercel, systeme.io or Supabase for names and IDs using the stored key, so nobody runs commands or pastes a key into a chat. The key never leaves UnyBase, and every run is logged on the card.",
+     "routes": [],
+     "added": "2026-12-09",
      "link": {
       "href": "/dashboard/vault",
       "label": "Open Vault"

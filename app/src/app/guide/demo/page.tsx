@@ -19,6 +19,7 @@ import { GrantsClient, type Grant } from "@/components/GrantsClient";
 import { PlansClient } from "@/components/PlansClient";
 import { PLANS } from "@/lib/plans";
 import type { Integration } from "@/lib/integrations";
+import type { LookupTable } from "@/lib/lookups/catalog";
 import { AdminTabs } from "@/components/AdminTabs";
 import { AdminSubscriptionsView, type AdminRow, type ActionRow, type SyncRow } from "@/components/AdminSubscriptionsView";
 import type { UnmatchedRow } from "@/components/UnmatchedPayments";
@@ -121,6 +122,53 @@ const INTEGRATIONS: Integration[] = [
     health_detail: null,
   },
 ];
+
+// Vault → Look up, as a technical admin on a client's ClickUp key.
+const CLICKUP_CARD: Integration = {
+  ...base,
+  id: "i9",
+  name: "Project board token",
+  associated_system: "Acme storefront",
+  integration_type: "clickup",
+  credential_hint: "pk_…Q7Xa",
+  env_var_name: "CLICKUP_API_TOKEN",
+  expires_at: null,
+  account_identifier: "jane@acmestudio.com",
+  account_ownership: "client_own",
+  last_health_check_at: at(-0.2),
+  health_status: "healthy",
+  health_detail: "Authenticated as Jane Rivera.",
+};
+
+const CLICKUP_LOOKUP: LookupTable = {
+  lookup: "clickup.hierarchy",
+  title: "ClickUp lists and IDs",
+  columns: [
+    { label: "Workspace" },
+    { label: "Workspace ID", id: true },
+    { label: "Space" },
+    { label: "Space ID", id: true },
+    { label: "Folder" },
+    { label: "Folder ID", id: true },
+    { label: "List" },
+    { label: "List ID", id: true },
+  ],
+  rows: [
+    ["Acme Studio", "9011223344", "Clients", "90150011", "Storefront", "90160021", "Website launch", "901700311"],
+    ["Acme Studio", "9011223344", "Clients", "90150011", "Storefront", "90160021", "Content calendar", "901700312"],
+    ["Acme Studio", "9011223344", "Clients", "90150011", "Storefront", "90160021", "Bug reports", "901700313"],
+    ["Acme Studio", "9011223344", "Clients", "90150011", "(no folder)", "", "Inbox", "901700314"],
+    ["Acme Studio", "9011223344", "Operations", "90150012", "Hiring", "90160022", "Candidates", "901700315"],
+    ["Acme Studio", "9011223344", "Operations", "90150012", "(no folder)", "", "Weekly tasks", "901700316"],
+  ],
+  notes: [
+    "A ClickUp token sees what its owner can see. Lists in spaces the owner hasn't joined won't appear.",
+    "Archived spaces, folders and lists are left out.",
+  ],
+  truncated: false,
+  hidden: 0,
+  requests: 7,
+};
 
 const EVENTS: Record<string, IntegrationEvent[]> = {
   i1: [
@@ -471,6 +519,25 @@ export default async function GuidePreview({
           currentUserId="user-alex"
           ownerEmails={{ [ME]: "jane@acmestudio.com" }}
           events={EVENTS}
+        />
+      </Shell>
+    );
+  }
+
+  if (shot === "vault-lookup") {
+    return (
+      <Shell role="technical_admin" email="alex@brightcode.dev">
+        <Head
+          title="Vault"
+          sub="Every credential your apps depend on, with live health checks and expiry warnings. Credentials are encrypted before they reach the database."
+        />
+        <VaultClient
+          integrations={[CLICKUP_CARD]}
+          currentUserId="user-alex"
+          ownerEmails={{ [ME]: "jane@acmestudio.com" }}
+          events={{}}
+          canLookup
+          initialLookup={{ id: "i9", table: CLICKUP_LOOKUP }}
         />
       </Shell>
     );

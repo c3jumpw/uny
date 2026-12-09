@@ -286,6 +286,17 @@
    "**Update with an AI.** Copy this prompt into Claude or any AI that can open the repo. It re-checks the code and the live settings and edits the map file."
   ]
  },
+ "vault-lookup": {
+  "alt": "A ClickUp card in the vault with Look up open: a Lists and IDs button, a table of workspaces, spaces, folders and lists with their IDs, Copy for chat and Download CSV buttons, and the API explorer below.",
+  "items": [
+   "**Look up.** On every vault card for super admins, and for technical admins on clients who granted them access. Clients and shared people don't see it.",
+   "**Ready-made lookups.** One click asks the service for names and IDs with the key on this card. The key stays on UnyBase's server and is never shown.",
+   "**Copy for chat.** Copies the table as plain text to paste into Claude when you build an app. Download CSV saves the same rows; the filter narrows both.",
+   "**Click an ID to copy it.** Workspace, space, folder and list IDs each copy on their own.",
+   "**What it can't see.** A token sees only what its owner can see, and archived items are left out. A partial answer says so.",
+   "**API explorer.** For anything else: one read-only GET, to this service only. Endpoints that return secret values are blocked, and every request goes in the card's history."
+  ]
+ },
  "whats-new": {
   "alt": "The What's new window over the Overview: a count of updates, the current change with its type, title and details, dots for each update, and Next.",
   "items": [

@@ -515,6 +515,22 @@ const SHOTS = [
     },
   },
 
+  {
+    id: 'vault-lookup', vw: 1280, url: '/guide/demo?shot=vault-lookup', vh: 1600,
+    clip: async (p) => pad(await box(p.locator('.card', { hasText: 'Project board token' })), 12),
+    marks: async (p) => {
+      const card = p.locator('.card', { hasText: 'Project board token' });
+      return [
+        await box(card.locator('[data-guide=lookup-button]')),
+        await box(card.locator('[data-guide=lookup-actions]')),
+        await box(card.getByRole('button', { name: 'Copy for chat' })),
+        await box(card.getByRole('button', { name: '901700311' })),
+        await box(card.locator('[data-guide=lookup-results] ul')),
+        await box(card.locator('[data-guide=lookup-explorer] summary')),
+      ];
+    },
+  },
+
   // ---- Change log and What's new ------------------------------------
   {
     id: 'changelog', vw: 1280, url: '/guide/demo?shot=changelog', vh: 2000,

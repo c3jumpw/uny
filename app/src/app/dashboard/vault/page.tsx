@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { canAccessAdmin, getUserRole } from "@/lib/admin";
 import { VaultClient } from "@/components/VaultClient";
 import { VaultSharing, type VaultShare } from "@/components/VaultSharing";
 import type { Integration } from "@/lib/integrations";
@@ -91,6 +92,7 @@ export default async function VaultPage() {
         currentUserId={user?.id ?? null}
         ownerEmails={Object.fromEntries(ownerEmails)}
         events={events}
+        canLookup={canAccessAdmin(getUserRole(user?.email))}
       />
     </>
   );
