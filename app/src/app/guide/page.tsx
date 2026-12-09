@@ -569,8 +569,9 @@ Please reply with the item numbers as each one is done, and flag anything that n
             </p>
             <p>
               A technical admin can also use a key in your vault to <strong>look up</strong> names and IDs, such as
-              your ClickUp list IDs, without the key being shown to them. Lookups only read, never change anything,
-              and each one appears in that credential&apos;s history.
+              your ClickUp list IDs, or <strong>send it to Vercel</strong> to set your project&apos;s environment
+              variable, without the key being shown to them. They can run lookups from Claude too. Lookups only read;
+              sending to Vercel asks them to confirm first. Each use appears in that credential&apos;s history.
             </p>
             <Shot id="settings" wideLegend />
           </Section>

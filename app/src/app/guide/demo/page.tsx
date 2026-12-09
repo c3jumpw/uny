@@ -20,6 +20,10 @@ import { PlansClient } from "@/components/PlansClient";
 import { PLANS } from "@/lib/plans";
 import type { Integration } from "@/lib/integrations";
 import type { LookupTable } from "@/lib/lookups/catalog";
+import { ConnectorPageBody } from "@/components/ConnectorPage";
+import type { ConnectorSessionView } from "@/components/ConnectorClient";
+import { ConnectApproval } from "@/components/ConnectApproval";
+import { AuthShell } from "@/components/AuthShell";
 import { AdminTabs } from "@/components/AdminTabs";
 import { AdminSubscriptionsView, type AdminRow, type ActionRow, type SyncRow } from "@/components/AdminSubscriptionsView";
 import type { UnmatchedRow } from "@/components/UnmatchedPayments";
@@ -169,6 +173,13 @@ const CLICKUP_LOOKUP: LookupTable = {
   hidden: 0,
   requests: 7,
 };
+
+// Admin → Claude connector.
+const CONNECTOR_SESSIONS: ConnectorSessionView[] = [
+  { id: "c1", user_email: "alex@brightcode.dev", client_name: "Claude", created_at: at(-6), last_used_at: at(-0.05), refresh_expires_at: at(29.9), revoked_at: null, revoked_reason: null },
+  { id: "c2", user_email: "admin@unywebs.com", client_name: "Claude", created_at: at(-2), last_used_at: at(-1), refresh_expires_at: at(29), revoked_at: null, revoked_reason: null },
+  { id: "c3", user_email: "alex@brightcode.dev", client_name: "Claude", created_at: at(-20), last_used_at: at(-9), refresh_expires_at: at(21), revoked_at: at(-6), revoked_reason: "Disconnected in UnyBase." },
+];
 
 const EVENTS: Record<string, IntegrationEvent[]> = {
   i1: [
@@ -538,6 +549,47 @@ export default async function GuidePreview({
           events={{}}
           canLookup
           initialLookup={{ id: "i9", table: CLICKUP_LOOKUP }}
+        />
+      </Shell>
+    );
+  }
+
+  if (shot === "connector") {
+    return (
+      <Shell role="super_admin" email="admin@unywebs.com">
+        <AdminTabs current="/admin/connector" />
+        <ConnectorPageBody url="https://unybase.unywebs.com/api/mcp" sessions={CONNECTOR_SESSIONS} showPerson demo />
+      </Shell>
+    );
+  }
+
+  if (shot === "connector-approve") {
+    return (
+      <AuthShell title="Connect Claude to UnyBase" subtitle="Signed in as alex@brightcode.dev">
+        <ConnectApproval
+          params={{ client_id: "demo", redirect_uri: "https://claude.ai/api/mcp/auth_callback", state: "demo" }}
+          allowed
+          returnHost="claude.ai"
+          loopback={false}
+          clientName="Claude"
+        />
+      </AuthShell>
+    );
+  }
+
+  if (shot === "vault-send") {
+    return (
+      <Shell role="technical_admin" email="alex@brightcode.dev">
+        <Head
+          title="Vault"
+          sub="Every credential your apps depend on, with live health checks and expiry warnings. Credentials are encrypted before they reach the database."
+        />
+        <VaultClient
+          integrations={INTEGRATIONS.filter((i) => i.id === "i3" || i.id === "i4")}
+          currentUserId="user-alex"
+          ownerEmails={{ [ME]: "jane@acmestudio.com" }}
+          events={{}}
+          canLookup
         />
       </Shell>
     );

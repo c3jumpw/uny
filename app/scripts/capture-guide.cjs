@@ -531,6 +531,74 @@ const SHOTS = [
     },
   },
 
+  {
+    id: 'vault-send', vw: 1280, url: '/guide/demo?shot=vault-send', vh: 1800,
+    act: async (p) => {
+      await p.route('**/api/integrations/lookup', (r) =>
+        r.fulfill({
+          json: {
+            ok: true,
+            table: {
+              lookup: 'vercel.projects', title: 'Vercel teams and projects', notes: [], truncated: false, hidden: 0, requests: 3,
+              columns: [{ label: 'Account or team' }, { label: 'Team ID', id: true }, { label: 'Project' }, { label: 'Project ID', id: true }, { label: 'Framework' }, { label: 'Git repository' }],
+              rows: [
+                ['Unywebs', 'team_8Hd2kQ7xWm4L', 'acme-storefront', 'prj_Acme7Lr0Qw2', 'nextjs', 'unywebs/acme-storefront'],
+                ['Unywebs', 'team_8Hd2kQ7xWm4L', 'acme-crm', 'prj_Crm3Vb1Tz6', 'nextjs', 'unywebs/acme-crm'],
+              ],
+            },
+          },
+        })
+      );
+      const card = p.locator('.card', { hasText: 'Database service key' });
+      await card.locator('[data-guide=send-button]').click();
+      await card.getByRole('button', { name: 'Load projects' }).click();
+      await card.locator('#vp-i3').selectOption({ label: 'Unywebs / acme-storefront' });
+      await card.getByRole('button', { name: 'Review' }).click();
+      await p.waitForTimeout(200);
+    },
+    clip: async (p) => pad(await box(p.locator('.card', { hasText: 'Database service key' })), 12),
+    marks: async (p) => {
+      const card = p.locator('.card', { hasText: 'Database service key' });
+      return [
+        await box(card.locator('[data-guide=send-button]')),
+        await box(card.locator('#vt-i3')),
+        await box(card.locator('#vp-i3')),
+        await box(card.locator('#vk-i3')),
+        union(await box(card.getByText('Environments', { exact: true })), await box(card.getByText(/^Secret \(/))),
+        await box(card.locator('[data-guide=send-confirm]')),
+      ];
+    },
+  },
+
+  // ---- Claude connector ----------------------------------------------
+  {
+    id: 'connector', vw: 1280, url: '/guide/demo?shot=connector', vh: 2200,
+    clip: async (p) => {
+      const tabs = await box(p.locator('nav[aria-label="Admin sections"]'));
+      const last = await box(p.locator('[data-guide=connector-connections]'));
+      return { x: 0, y: tabs.y - 16, width: p.viewportSize().width, height: last.y + last.height + 16 - (tabs.y - 16) };
+    },
+    marks: async (p) => [
+      await box(p.locator('nav[aria-label="Admin sections"]').getByRole('link', { name: 'Claude connector' })),
+      await box(p.locator('[data-guide=connector-url]')),
+      await box(p.locator('[data-guide=connector-setup] ol')),
+      await box(p.locator('[data-guide=connector-tools] > div')),
+      await box(p.locator('[data-guide=connector-sessions] table')),
+      await box(p.locator('[data-guide=connector-sessions]').getByRole('button', { name: 'Disconnect' }).first()),
+    ],
+  },
+  {
+    id: 'connector-approve', vw: 760, url: '/guide/demo?shot=connector-approve', vh: 1400,
+    clip: async (p) => pad(await box(p.locator('.card')), 12),
+    marks: async (p) => [
+      await box(p.locator('[data-guide=connect-approval] > p').first()),
+      await box(p.locator('[data-guide=connect-can]')),
+      await box(p.locator('[data-guide=connect-cannot]')),
+      await box(p.getByText(/you.ll go back to/)),
+      await box(p.locator('[data-guide=connect-buttons]')),
+    ],
+  },
+
   // ---- Change log and What's new ------------------------------------
   {
     id: 'changelog', vw: 1280, url: '/guide/demo?shot=changelog', vh: 2000,

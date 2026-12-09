@@ -369,6 +369,31 @@ console instead of by logging into their tool.
 - Next (step 3, needs sign-off): expose the same lookups to Claude as a
   UnyBase connector, so builds can ask UnyBase directly.
 
+## Phase 16 — Claude connector and Send to Vercel ✅
+
+- UnyBase is a remote MCP server for Claude at `/api/mcp` (Streamable
+  HTTP, stateless; serves MCP 2026-07-28 with `server/discover` and the
+  2025 `initialize` handshake). Tools, all read-only: `list_credentials`,
+  `run_lookup`, `explore_api`, `get_backend_map`
+  (`src/lib/connector/mcp.ts`, `tools.ts`).
+- UnyBase is its own OAuth 2.1 server for it: RFC 9728 / RFC 8414
+  metadata under `/.well-known`, Claude's Client ID Metadata Document
+  (claude.ai / claude.com only) or Dynamic Client Registration (Claude
+  callback URLs only), approve screen `/connect/claude` (super and
+  technical admins), PKCE S256 codes, 1-hour access tokens, rotating
+  30-day refresh tokens with reuse detection, RFC 7009 revocation.
+  Tokens are stored as SHA-256 hashes in `connector_*` tables (RLS on,
+  service role only).
+- Access mirrors RLS (own rows, super admin via `user_roles`, live
+  `technical_admin_grants`) plus the env-var role on every request
+  (`src/lib/connector/access.ts`). Uses are logged "via Claude".
+- Admin → Claude connector (`/admin/connector`): address, setup
+  steps, tools, connections with Disconnect.
+- Vault → Send to Vercel: writes a stored credential to a Vercel
+  project's env var (`POST /v10/projects/{id}/env?upsert=true`, Secret =
+  `sensitive`) with a stored Vercel token, after a confirm step; logged
+  on both cards; no redeploy (`src/lib/lookups/vercelEnv.ts`).
+
 ## Phase 5+ (backlog)
 
 - Rebuild `/dashboard/domains` with real domain-management UX.

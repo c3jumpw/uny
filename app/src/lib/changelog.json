@@ -868,6 +868,72 @@
     "href": "/dashboard/vault",
     "label": "Open Vault"
    }
+  },
+  {
+   "id": "2026-12-09-claude-connector",
+   "date": "2026-12-09",
+   "type": "new",
+   "area": "Admin",
+   "audiences": [
+    "super_admin",
+    "technical_admin"
+   ],
+   "title": "Connect Claude to UnyBase",
+   "summary": "Add UnyBase to Claude as a custom connector and approve it with your UnyBase login. While you build, Claude can then list the credentials you can see and look up IDs with them (ClickUp lists, GitHub repositories, Vercel projects and more), without any key leaving UnyBase. Claude connects to UnyBase only, never to a client's own accounts.",
+   "details": [
+    "Admin, Claude connector has the address to paste into Claude, the setup steps, and your connections with Disconnect.",
+    "Claude can only read: list credentials, run lookups, send one read-only GET to a credential's own service, and read the backend map. Every lookup goes in that credential's history, marked \"via Claude\".",
+    "A technical admin's Claude sees only the clients who granted them access. A connection ends after 30 days without use, or when you disconnect it."
+   ],
+   "link": {
+    "href": "/admin/connector",
+    "label": "Open Claude connector"
+   },
+   "shot": "connector",
+   "tourSteps": [
+    "t-connector",
+    "t-connector-approve"
+   ]
+  },
+  {
+   "id": "2026-12-09-send-to-vercel",
+   "date": "2026-12-09",
+   "type": "new",
+   "area": "Vault",
+   "audiences": [
+    "super_admin",
+    "technical_admin"
+   ],
+   "title": "Send a key to Vercel",
+   "summary": "Vault cards now have Send to Vercel. It puts that key into a Vercel project's environment variables, using a Vercel token from the vault, so nobody copies a key by hand. You check one sentence before anything changes.",
+   "details": [
+    "Pick the Vercel token, load its projects, set the variable name and environments, and choose Secret if Vercel shouldn't show the value again.",
+    "If the variable already exists there, its value is replaced. The project uses it from its next deployment; UnyBase doesn't redeploy anything.",
+    "Logged on both the credential's card and the Vercel token's card."
+   ],
+   "link": {
+    "href": "/dashboard/vault",
+    "label": "Open Vault"
+   },
+   "shot": "vault-send",
+   "tourSteps": [
+    "t-vault-send"
+   ]
+  },
+  {
+   "id": "2026-12-09-send-to-vercel-clients",
+   "date": "2026-12-09",
+   "type": "improved",
+   "area": "Vault",
+   "audiences": [
+    "client"
+   ],
+   "title": "Your agency can put a key into your Vercel project",
+   "summary": "If you've given a technical admin access, they can now send a key from your vault straight into your Vercel project's settings, and run lookups through Claude, without the key being shown to them. Sending to Vercel needs them to confirm first, and each use appears in that credential's history.",
+   "link": {
+    "href": "/dashboard/vault",
+    "label": "Open Vault"
+   }
   }
  ]
 }

@@ -259,6 +259,18 @@
      }
     },
     {
+     "id": "t-vault-send",
+     "shot": "vault-send",
+     "title": "Send a key to Vercel",
+     "summary": "Send to Vercel on a vault card puts that key into a Vercel project's environment variables, using a Vercel token from the vault. Check the sentence, then send. It's logged on both cards and applies from the project's next deployment.",
+     "routes": [],
+     "added": "2026-12-09",
+     "link": {
+      "href": "/dashboard/vault",
+      "label": "Open Vault"
+     }
+    },
+    {
      "id": "t-admin",
      "shot": "admin-tech",
      "title": "Your clients' subscriptions",
@@ -303,6 +315,29 @@
       "href": "/admin/backend-map",
       "label": "Open the backend map"
      }
+    },
+    {
+     "id": "t-connector",
+     "shot": "connector",
+     "title": "Connect Claude to UnyBase",
+     "summary": "Admin, Claude connector gives you the address to add UnyBase to Claude as a custom connector. Then Claude can look up IDs with the keys in the vault while you build, without ever seeing them. Disconnect any time from the same page.",
+     "routes": [
+      "/admin/connector",
+      "/connect/claude"
+     ],
+     "added": "2026-12-09",
+     "link": {
+      "href": "/admin/connector",
+      "label": "Open Claude connector"
+     }
+    },
+    {
+     "id": "t-connector-approve",
+     "shot": "connector-approve",
+     "title": "Approve Claude",
+     "summary": "When you press Connect in Claude, UnyBase opens and shows who is asking and what it will be able to do. Approve only if you started it yourself, and you're sent straight back to Claude.",
+     "routes": [],
+     "added": "2026-12-09"
     }
    ]
   },

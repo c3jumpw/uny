@@ -249,7 +249,7 @@ export function LookupPanel({
             </div>
           ) : null}
           {result.notes.length ? (
-            <ul style={{ margin: "0 0 8px", paddingLeft: 18, fontSize: "0.78rem", color: "var(--muted)", lineHeight: 1.5 }}>
+            <ul style={{ margin: "0 0 8px", paddingLeft: 18, fontSize: "0.78rem", color: "var(--muted)", lineHeight: 1.5, listStyleType: "disc" }}>
               {result.notes.map((n) => (
                 <li key={n}>{n}</li>
               ))}

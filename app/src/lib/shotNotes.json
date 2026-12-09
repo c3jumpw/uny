@@ -297,6 +297,38 @@
    "**API explorer.** For anything else: one read-only GET, to this service only. Endpoints that return secret values are blocked, and every request goes in the card's history."
   ]
  },
+ "connector": {
+  "alt": "Admin, Claude connector: the connector address with a Copy button and four setup steps, cards describing what Claude can do, and a table of connections with Disconnect buttons.",
+  "items": [
+   "**Claude connector tab.** For super admins and technical admins.",
+   "**The address.** Copy it into Claude as a custom connector. Everyone connects with their own UnyBase login.",
+   "**Four steps.** Add the connector in Claude, press Connect, approve in UnyBase, then switch it on in a chat.",
+   "**What Claude can do.** Only read: list the credentials you can see, run lookups, send one read-only GET, and read the backend map. Keys never leave UnyBase.",
+   "**Connections.** Who is connected, when they last used it, and when an unused connection ends. Super admins see everyone's.",
+   "**Disconnect.** Ends that connection at once; Claude asks for approval again next time."
+  ]
+ },
+ "connector-approve": {
+  "alt": "The Connect Claude to UnyBase screen: who is signed in, what Claude will and won't be able to do, where you'll be sent back to, and Approve and Deny buttons.",
+  "items": [
+   "**Who's asking.** Claude, acting as the UnyBase account shown above. Only super admins and technical admins can approve.",
+   "**What it can do.** List the credentials you can see and run read-only lookups with them, plus read the backend map.",
+   "**What it can't.** See or copy any key, or change anything.",
+   "**Where you go back to.** The Claude address you return to. Only approve if you started connecting from Claude yourself.",
+   "**Approve or Deny.** Approve sends you straight back to Claude, connected. Deny tells Claude no."
+  ]
+ },
+ "vault-send": {
+  "alt": "A vault card with Send to Vercel open: a Vercel token chosen from the vault, a project, the variable name, environment checkboxes with Secret ticked, and a confirmation sentence with a Send to Vercel button.",
+  "items": [
+   "**Send to Vercel.** On every card for super admins and for technical admins with a grant, when a credential is stored.",
+   "**Which Vercel token.** Any Vercel token in the vault you can use; Load projects lists the projects it can reach.",
+   "**Project.** Shown as account or team, then project.",
+   "**Variable name.** Filled in from the card's env var name; change it if the project expects another.",
+   "**Environments and Secret.** Pick Production, Preview and Development. Secret means Vercel never shows the value again.",
+   "**Confirm.** One sentence says exactly what will change. Send to Vercel writes it, and it's logged on both cards."
+  ]
+ },
  "whats-new": {
   "alt": "The What's new window over the Overview: a count of updates, the current change with its type, title and details, dots for each update, and Next.",
   "items": [

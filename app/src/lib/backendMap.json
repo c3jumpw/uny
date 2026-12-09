@@ -4,10 +4,10 @@
     "title": "UnyBase backend map",
     "summary": "One Next.js app on Vercel talks to one shared Supabase project. systeme.io takes the payments and tells the app by webhook. A nightly sweep at 07:00 UTC re-checks everything, because systeme.io sends nothing for renewals or failed payments.",
     "checkedOn": "2026-12-09",
-    "commit": "295473c",
+    "commit": "f180c08",
     "liveSources": ["Vercel projects, domains, deployments and setting names", "Supabase tables, functions, triggers, buckets and extensions"]
   },
-  "canvas": { "w": 1920, "h": 1424 },
+  "canvas": { "w": 1920, "h": 1524 },
   "intro": { "x": 0, "y": 44, "w": 980 },
   "key": {
     "x": 1060, "y": 44, "w": 340, "h": 152,
@@ -19,34 +19,34 @@
     ]
   },
   "zones": [
-    { "id": "z-vercel", "x": 420, "y": 240, "w": 872, "h": 800, "title": "Vercel · unybase-app-v2 · unybase.unywebs.com" },
-    { "id": "z-supabase", "x": 1480, "y": 240, "w": 440, "h": 800, "title": "Supabase · uny-tools" }
+    { "id": "z-vercel", "x": 420, "y": 240, "w": 872, "h": 824, "title": "Vercel · unybase-app-v2 · unybase.unywebs.com" },
+    { "id": "z-supabase", "x": 1480, "y": 240, "w": 440, "h": 824, "title": "Supabase · uny-tools" }
   ],
   "nodes": [
-    { "id": "people", "kind": "plain", "x": 0, "y": 264, "w": 240, "h": 152, "title": "People", "text": "Customers, the people they share with, technical admins and super admins, in a browser at unybase.unywebs.com." },
-    { "id": "systeme", "kind": "outside", "x": 0, "y": 464, "w": 240, "h": 152, "title": "systeme.io", "text": "Checkout at go-unybase.unywebs.com for Basic, Premium and a Sandbox plan. Holds contacts, tags and subscriptions." },
-    { "id": "sites", "kind": "plain", "x": 0, "y": 664, "w": 240, "h": 152, "title": "Client websites", "text": "Sites Unywebs built. Each asks for its licence when it loads and keeps running on any error." },
-    { "id": "cron", "kind": "vercel", "x": 0, "y": 864, "w": 240, "h": 152, "title": "Vercel Cron", "text": "Once a day at 07:00 UTC, set in vercel.json. Sends CRON_SECRET as a bearer token." },
+    { "id": "people", "kind": "plain", "x": 0, "y": 264, "w": 240, "h": 176, "title": "People", "text": "Customers, people they share with, and admins, in a browser at unybase.unywebs.com. Admins can also connect Claude." },
+    { "id": "systeme", "kind": "outside", "x": 0, "y": 464, "w": 240, "h": 176, "title": "systeme.io", "text": "Checkout at go-unybase.unywebs.com for Basic, Premium and a Sandbox plan. Holds contacts, tags and subscriptions." },
+    { "id": "sites", "kind": "plain", "x": 0, "y": 664, "w": 240, "h": 176, "title": "Client websites", "text": "Sites Unywebs built. Each asks for its licence when it loads and keeps running on any error." },
+    { "id": "cron", "kind": "vercel", "x": 0, "y": 864, "w": 240, "h": 176, "title": "Vercel Cron", "text": "Once a day at 07:00 UTC, set in vercel.json. Sends CRON_SECRET as a bearer token." },
 
-    { "id": "middleware", "kind": "vercel", "x": 444, "y": 264, "w": 380, "h": 152, "title": "Middleware", "text": "Reads the Supabase session on every request. Signed-out people go to /login. Public: /, /login, /signup, /guide, /invite, /api/webhooks, /api/auth, /api/cron. Skips /api/license." },
-    { "id": "webhooks", "kind": "vercel", "x": 444, "y": 464, "w": 380, "h": 152, "title": "API · open, with its own check", "text": "/api/webhooks/systeme needs the secret token. /api/webhooks/systeme/sync is open and only asks systeme.io for the truth. /api/auth/signup-tag only tags accounts under 15 minutes old." },
-    { "id": "licence", "kind": "vercel", "x": 444, "y": 664, "w": 380, "h": 152, "title": "API · licence check", "text": "/api/license/status. A client site sends its unyl_ key and gets active, grace or paused. Open to any origin." },
-    { "id": "sweep", "kind": "vercel", "x": 444, "y": 864, "w": 380, "h": 152, "title": "Nightly sweep", "text": "/api/cron/sweep, up to 300 seconds, refuses without CRON_SECRET. Billing check against systeme.io, integration health, expiry emails, unpaid reminders, confirmation re-sends, trial reminders." },
+    { "id": "middleware", "kind": "vercel", "x": 444, "y": 264, "w": 380, "h": 176, "title": "Middleware", "text": "Reads the Supabase session on every request. Signed-out people go to /login. Public: /, /login, /signup, /guide, /invite, /api/webhooks, /api/auth, /api/cron. Skips /api/license and the connector (/api/mcp, /api/oauth, /.well-known)." },
+    { "id": "webhooks", "kind": "vercel", "x": 444, "y": 464, "w": 380, "h": 176, "title": "API · open, with its own check", "text": "/api/webhooks/systeme needs the secret token. /api/webhooks/systeme/sync is open and only asks systeme.io for the truth. /api/auth/signup-tag only tags accounts under 15 minutes old. /api/mcp and /api/oauth: the Claude connector, with its own OAuth tokens." },
+    { "id": "licence", "kind": "vercel", "x": 444, "y": 664, "w": 380, "h": 176, "title": "API · licence check", "text": "/api/license/status. A client site sends its unyl_ key and gets active, grace or paused. Open to any origin." },
+    { "id": "sweep", "kind": "vercel", "x": 444, "y": 864, "w": 380, "h": 176, "title": "Nightly sweep", "text": "/api/cron/sweep, up to 300 seconds, refuses without CRON_SECRET. Billing check against systeme.io, integration health, expiry emails, unpaid reminders, confirmation re-sends, trial reminders." },
 
-    { "id": "pages", "kind": "vercel", "x": 888, "y": 264, "w": 380, "h": 152, "title": "Pages", "text": "Login, signup, plans, dashboard (vault, domains, changes, team), admin, onboarding, invite and the guide. They read data as the signed-in person, so Row Level Security applies." },
-    { "id": "api-user", "kind": "vercel", "x": 888, "y": 464, "w": 380, "h": 152, "title": "API · signed-in people", "text": "billing select and check, integrations, vault shares, domains, changes, grants, changelog seen. Most run as the person (RLS); billing and grants also use the service role." },
-    { "id": "api-admin", "kind": "vercel", "x": 888, "y": 664, "w": 380, "h": 152, "title": "API · admin", "text": "Super admin only: exempt, trial, sites, payments, systeme-sync. Technical admins too: import, cutoff. Uses the service role; every action is logged in admin_actions." },
-    { "id": "libs", "kind": "vercel", "x": 888, "y": 864, "w": 380, "h": 152, "title": "Shared code (src/lib)", "text": "systeme, systemeSync, systemeEvents, paymentMatching, billing, subscriptionStatus, access, email, crypto, integrations, lookups, plans, admin (roles from settings)." },
+    { "id": "pages", "kind": "vercel", "x": 888, "y": 264, "w": 380, "h": 176, "title": "Pages", "text": "Login, signup, plans, dashboard (vault, domains, changes, team), admin, onboarding, invite, the guide, and /connect/claude (approving Claude). They read data as the signed-in person, so Row Level Security applies." },
+    { "id": "api-user", "kind": "vercel", "x": 888, "y": 464, "w": 380, "h": 176, "title": "API · signed-in people", "text": "billing select and check, integrations, vault shares, domains, changes, grants, changelog seen. Most run as the person (RLS); billing and grants also use the service role." },
+    { "id": "api-admin", "kind": "vercel", "x": 888, "y": 664, "w": 380, "h": 176, "title": "API · admin", "text": "Super admin only: exempt, trial, sites, payments, systeme-sync. Technical admins too: import, cutoff, vault lookups, Send to Vercel, connector sessions. Logged in admin_actions or the card's history." },
+    { "id": "libs", "kind": "vercel", "x": 888, "y": 864, "w": 380, "h": 176, "title": "Shared code (src/lib)", "text": "systeme, systemeSync, systemeEvents, paymentMatching, billing, subscriptionStatus, access, email, crypto, integrations, lookups, connector (OAuth + MCP), plans, admin (roles from settings)." },
 
     { "id": "auth", "kind": "supabase", "x": 1504, "y": 264, "w": 392, "h": 120, "title": "Auth", "text": "Sign-in, sign-up, confirm and reset. A trigger on new users creates their api_keys and subscription_status rows (never_paid)." },
-    { "id": "tables", "kind": "supabase", "x": 1504, "y": 408, "w": 392, "h": 218, "title": "Tables in use", "text": "Billing and access: subscription_status, subscription_events, systeme_sync_log, admin_actions, notifications, technical_admin_grants. Customer data: integrations (encrypted), integration_events, vault_shares, domains, change_requests. Licences: licensed_sites, api_keys. All have Row Level Security." },
-    { "id": "functions", "kind": "supabase", "x": 1504, "y": 650, "w": 392, "h": 176, "title": "Database functions", "text": "license_status. Server-only lookups: find_user_id_by_email, email_for_user, user_created_at, auth_user_summary, unconfirmed_signups. Helpers for RLS: is_super_admin, has_tech_admin_grant, has_vault_share." },
-    { "id": "other-data", "kind": "supabase", "x": 1504, "y": 850, "w": 392, "h": 166, "title": "Also in this project", "text": "Website tables (site_solutions, site_guides, site_redirects, site_content_events) and bucket site-media; ContentFlow tables and bucket content-files; empty legacy unybase_ tables. No edge functions, no pg_cron." },
+    { "id": "tables", "kind": "supabase", "x": 1504, "y": 408, "w": 392, "h": 262, "title": "Tables in use", "text": "Billing and access: subscription_status, subscription_events, systeme_sync_log, admin_actions, notifications, technical_admin_grants. Customer data: integrations (encrypted), integration_events, vault_shares, domains, change_requests. Licences: licensed_sites, api_keys. Claude connector: connector_clients, connector_codes, connector_sessions (hashed tokens). All have Row Level Security." },
+    { "id": "functions", "kind": "supabase", "x": 1504, "y": 694, "w": 392, "h": 176, "title": "Database functions", "text": "license_status. Server-only lookups: find_user_id_by_email, email_for_user, user_created_at, auth_user_summary, unconfirmed_signups. Helpers for RLS: is_super_admin, has_tech_admin_grant, has_vault_share." },
+    { "id": "other-data", "kind": "supabase", "x": 1504, "y": 894, "w": 392, "h": 166, "title": "Also in this project", "text": "Website tables (site_solutions, site_guides, site_redirects, site_content_events) and bucket site-media; ContentFlow tables and bucket content-files; empty legacy unybase_ tables. No edge functions, no pg_cron." },
 
     { "id": "smtp", "kind": "outside", "x": 1540, "y": 24, "w": 320, "h": 160, "title": "Auth email (custom SMTP)", "text": "Confirm and reset emails from accounts@go-unybase.unywebs.com. The provider is set in Supabase, so it can't be checked from code." },
-    { "id": "systeme-api", "kind": "outside", "x": 600, "y": 1104, "w": 250, "h": 176, "title": "systeme.io API", "text": "Contacts, tags and subscriptions, read and written with the app's API key. The source of truth for who is paying. Same account as the checkout." },
-    { "id": "resend", "kind": "outside", "x": 874, "y": 1104, "w": 250, "h": 176, "title": "Resend", "text": "Every email the app sends, from EMAIL_FROM. Each send is logged in notifications with a dedupe key, so nothing goes twice." },
-    { "id": "customer-services", "kind": "outside", "x": 1148, "y": 1104, "w": 250, "h": 176, "title": "Customers' own services", "text": "Health checks and admin lookups call GitHub, Vercel, ClickUp, systeme.io and Supabase with each customer's decrypted key. Read-only." },
+    { "id": "systeme-api", "kind": "outside", "x": 600, "y": 1104, "w": 250, "h": 200, "title": "systeme.io API", "text": "Contacts, tags and subscriptions, read and written with the app's API key. The source of truth for who is paying. Same account as the checkout." },
+    { "id": "resend", "kind": "outside", "x": 874, "y": 1104, "w": 250, "h": 200, "title": "Resend", "text": "Every email the app sends, from EMAIL_FROM. Each send is logged in notifications with a dedupe key, so nothing goes twice." },
+    { "id": "customer-services", "kind": "outside", "x": 1148, "y": 1104, "w": 250, "h": 200, "title": "Customers' own services", "text": "Health checks and admin lookups read GitHub, Vercel, ClickUp, systeme.io and Supabase with each customer's decrypted key. Send to Vercel writes one env var, after confirmation." },
     { "id": "other-projects", "kind": "vercel", "x": 1480, "y": 1104, "w": 440, "h": 170, "title": "Other Vercel projects", "text": "tryunybase.unywebs.com: the product site, whose buttons link to /signup and /login. unywebs.com: the website. admin.unywebs.com: its editor. The website and editor read and write the site tables here. All four projects deploy on a push to main in GitHub c3jumpw/uny." }
   ],
   "edges": [
@@ -64,12 +64,13 @@
     { "from": "other-projects", "to": "other-data", "fromSide": "top", "toSide": "bottom", "label": "website tables" }
   ],
   "notes": {
-    "x": 0, "y": 1104, "w": 560, "h": 300,
+    "x": 0, "y": 1104, "w": 560, "h": 400,
     "title": "Good to know",
     "items": [
       { "title": "Renewals and failed payments", "text": "are only seen by the nightly sweep and the on-demand sync. systeme.io sends no webhook for them." },
       { "title": "Roles.", "text": "Super admin and technical admin come from the SUPER_ADMIN_EMAILS and TECHNICAL_ADMIN_EMAILS settings. A technical admin also needs a grant from the client (technical_admin_grants)." },
-      { "title": "Leftovers to clean up.", "text": "MARKETING_SITE_URL, REVALIDATE_SECRET and MARKETING_SITE_BYPASS_SECRET are set on this Vercel project, but only the website and its editor read them. The old function unybase_record_systeme_subscription still exists, but no secret is stored, so it refuses every call." }
+      { "title": "Leftovers to clean up.", "text": "MARKETING_SITE_URL, REVALIDATE_SECRET and MARKETING_SITE_BYPASS_SECRET are set on this Vercel project, but only the website and its editor read them. The old function unybase_record_systeme_subscription still exists, but no secret is stored, so it refuses every call." },
+      { "title": "Claude connector.", "text": "Admins connect Claude to /api/mcp. UnyBase is its own OAuth server (/.well-known, /connect/claude, /api/oauth): tokens are stored hashed, refresh tokens rotate, and the tools only read." }
     ]
   },
   "routes": [
@@ -85,6 +86,7 @@
     { "path": "billing/select", "who": "Signed-in person", "uses": "subscription_status", "callsOut": "" },
     { "path": "changelog/seen", "who": "Signed-in person", "uses": "the person's own auth metadata", "callsOut": "" },
     { "path": "changes", "who": "Signed-in person", "uses": "change_requests", "callsOut": "" },
+    { "path": "connector/sessions", "who": "Super admins and technical admins (their own; super admins any)", "uses": "connector_sessions (service role)", "callsOut": "" },
     { "path": "cron/sweep", "who": "Vercel Cron, with CRON_SECRET", "uses": "subscription_status, integrations, integration_events, domains, notifications, vault_shares, technical_admin_grants, auth_user_summary, email_for_user, unconfirmed_signups, user_created_at", "callsOut": "systeme.io API, Resend, customers' own services" },
     { "path": "domains", "who": "Signed-in person", "uses": "domains", "callsOut": "" },
     { "path": "grants", "who": "Signed-in person", "uses": "technical_admin_grants, find_technical_admin_by_email, email_for_user", "callsOut": "Resend" },
@@ -92,7 +94,12 @@
     { "path": "integrations/health", "who": "Signed-in person", "uses": "integrations, integration_events", "callsOut": "customers' own services" },
     { "path": "integrations/lookup", "who": "Super admins, and technical admins with a grant (and RLS)", "uses": "integrations, integration_events", "callsOut": "customers' own services (read-only GETs)" },
     { "path": "integrations/reveal", "who": "Signed-in person", "uses": "integrations, integration_events", "callsOut": "" },
+    { "path": "integrations/send-to-vercel", "who": "Super admins, and technical admins with a grant (and RLS)", "uses": "integrations, integration_events", "callsOut": "Vercel API (writes one env var, after confirmation)" },
     { "path": "license/status", "who": "A client site with its unyl_ key", "uses": "license_status (reads licensed_sites)", "callsOut": "" },
+    { "path": "mcp", "who": "Claude, with a connector token from an admin's approval", "uses": "connector_sessions, integrations, integration_events, user_roles, technical_admin_grants (service role)", "callsOut": "customers' own services (read-only GETs)" },
+    { "path": "oauth/register", "who": "Anyone, but only Claude's callback addresses are accepted", "uses": "connector_clients", "callsOut": "" },
+    { "path": "oauth/revoke", "who": "Anyone holding a connector token", "uses": "connector_sessions", "callsOut": "" },
+    { "path": "oauth/token", "who": "Claude, with a one-time code and PKCE, or a refresh token", "uses": "connector_codes, connector_sessions, email_for_user", "callsOut": "" },
     { "path": "vault/shares", "who": "Signed-in person", "uses": "vault_shares", "callsOut": "Resend" },
     { "path": "webhooks/systeme", "who": "Anyone with the secret token", "uses": "subscription_events, subscription_status, notifications", "callsOut": "systeme.io API, Resend" },
     { "path": "webhooks/systeme/sync", "who": "Anyone (it only triggers a re-check)", "uses": "subscription_events, subscription_status, find_user_id_by_email", "callsOut": "systeme.io API, Resend" }

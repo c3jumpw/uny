@@ -13,6 +13,7 @@ const SECRET_FIELD =
 
 // Strings that look like a known kind of key wherever they appear.
 const TOKEN_PATTERNS: RegExp[] = [
+  /\bunyc_(at|rt|code)_[A-Za-z0-9_-]{20,}/g, // UnyBase connector tokens
   /\bpk_\d+_[A-Za-z0-9]{16,}\b/g, // ClickUp personal token
   /\bgh[pousr]_[A-Za-z0-9]{20,}\b/g, // GitHub tokens
   /\bgithub_pat_[A-Za-z0-9_]{20,}\b/g,

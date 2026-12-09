@@ -58,7 +58,14 @@ export async function middleware(request: NextRequest) {
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.searchParams.set("next", pathname);
+    if (pathname.startsWith("/connect/")) {
+      // The Claude connector's approve link carries the whole OAuth
+      // request in its query, so it has to survive the trip through login.
+      url.search = "";
+      url.searchParams.set("next", pathname + request.nextUrl.search);
+    } else {
+      url.searchParams.set("next", pathname);
+    }
     return NextResponse.redirect(url);
   }
 
@@ -73,8 +80,10 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Everything except static assets, the image optimizer, and the
-    // licence check client apps call (public, high-volume, no session).
-    "/((?!_next/static|_next/image|favicon.ico|api/license/|license\\.js$|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico)$).*)",
+    // Everything except static assets, the image optimizer, the
+    // licence check client apps call (public, high-volume, no session),
+    // and the Claude connector's endpoints, which use their own OAuth
+    // tokens rather than a browser session.
+    "/((?!_next/static|_next/image|favicon.ico|api/license/|api/mcp|api/oauth/|\\.well-known/|license\\.js$|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico)$).*)",
   ],
 };

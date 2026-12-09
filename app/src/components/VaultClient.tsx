@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { RevealCredential } from "@/components/RevealCredential";
 import { LookupPanel } from "@/components/LookupPanel";
+import { SendToVercelPanel } from "@/components/SendToVercelPanel";
 import type { ExploreResult, LookupTable } from "@/lib/lookups/catalog";
 import { useRouter } from "next/navigation";
 import {
@@ -80,6 +81,25 @@ export function VaultClient({
   const router = useRouter();
   const [form, setForm] = useState<FormState | null>(null);
   const [lookupOpen, setLookupOpen] = useState<string | null>(initialLookup?.id ?? null);
+  const [sendOpen, setSendOpen] = useState<string | null>(null);
+
+  // Vercel tokens this person can see, for Send to Vercel.
+  const vercelTokens = useMemo(
+    () =>
+      integrations
+        .filter((i) => i.integration_type === "vercel" && i.credential_hint)
+        .map((i) => ({
+          id: i.id,
+          name: i.name,
+          owner:
+            i.account_ownership === "agency_master"
+              ? "agency account"
+              : currentUserId && i.workspace_owner_id !== currentUserId
+                ? ownerEmails?.[i.workspace_owner_id] ?? "client account"
+                : "your account",
+        })),
+    [integrations, currentUserId, ownerEmails]
+  );
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [systemFilter, setSystemFilter] = useState<string>("all");
@@ -506,12 +526,31 @@ export function VaultClient({
                   </div>
 
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {canLookup && i.credential_hint ? (
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        data-guide="send-button"
+                        onClick={() => {
+                          setSendOpen(sendOpen === i.id ? null : i.id);
+                          setLookupOpen(null);
+                        }}
+                        aria-expanded={sendOpen === i.id}
+                        title="Put this credential into a Vercel project's environment variables"
+                        style={{ padding: "6px 12px", fontSize: "0.8rem" }}
+                      >
+                        Send to Vercel
+                      </button>
+                    ) : null}
                     {canLookup ? (
                       <button
                         type="button"
                         className="btn btn-ghost"
                         data-guide="lookup-button"
-                        onClick={() => setLookupOpen(lookupOpen === i.id ? null : i.id)}
+                        onClick={() => {
+                          setLookupOpen(lookupOpen === i.id ? null : i.id);
+                          setSendOpen(null);
+                        }}
                         aria-expanded={lookupOpen === i.id}
                         title="Find IDs and other details with this key, without revealing it"
                         style={{ padding: "6px 12px", fontSize: "0.8rem" }}
@@ -548,6 +587,13 @@ export function VaultClient({
                     </button>
                   </div>
                 </div>
+                {canLookup && sendOpen === i.id ? (
+                  <SendToVercelPanel
+                    source={{ id: i.id, name: i.name, env_var_name: i.env_var_name }}
+                    vercelTokens={vercelTokens}
+                    onClose={() => setSendOpen(null)}
+                  />
+                ) : null}
                 {canLookup && lookupOpen === i.id ? (
                   <LookupPanel
                     integration={i}
