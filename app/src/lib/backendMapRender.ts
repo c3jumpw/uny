@@ -223,8 +223,8 @@ export const BACKEND_MAP_CSS = `
 .bm-label{position:absolute;transform:translate(-50%,-50%);padding:1px 7px;border-radius:6px;border:1px solid var(--line);background:var(--ink);color:var(--paper-dim);font-size:12px;line-height:1.5;white-space:nowrap}
 `;
 
-const LIGHT = `--ink:#f6f4f0;--ink-2:#ffffff;--surface:#ffffff;--surface-2:#f0eee9;--line:#ddd8ce;--line-2:#c9c2b4;--paper:#1b2434;--paper-dim:#4a5568;--muted:#6d7686`;
-const DARK = `--ink:#0a1220;--ink-2:#0f1a2e;--surface:#12203a;--surface-2:#182a4a;--line:#24365a;--line-2:#2f4470;--paper:#ede7dd;--paper-dim:#b7c2d4;--muted:#8a97ae`;
+export const LIGHT = `--ink:#f6f4f0;--ink-2:#ffffff;--surface:#ffffff;--surface-2:#f0eee9;--line:#ddd8ce;--line-2:#c9c2b4;--paper:#1b2434;--paper-dim:#4a5568;--muted:#6d7686`;
+export const DARK = `--ink:#0a1220;--ink-2:#0f1a2e;--surface:#12203a;--surface-2:#182a4a;--line:#24365a;--line-2:#2f4470;--paper:#ede7dd;--paper-dim:#b7c2d4;--muted:#8a97ae`;
 
 // A single self-contained .html file: no network, no scripts needed to
 // read it. `print` adds a print stylesheet and opens the print dialog,
