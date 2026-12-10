@@ -262,6 +262,39 @@ const SHOTS = [
       ];
     },
   },
+  // ---- Systems map ----------------------------------------------------
+  {
+    id: 'systems-map', vw: 1280, url: '/guide/demo?shot=systems-map', vh: 2000,
+    clip: async (p) => {
+      const prompt = await box(p.locator('[data-guide=sm-prompt]'));
+      return { x: 0, y: 0, width: p.viewportSize().width, height: prompt.y + prompt.height + 16 };
+    },
+    marks: async (p) => [
+      await box(p.locator('header nav').getByRole('link', { name: 'Systems map' })),
+      await box(p.locator('[data-guide=sm-tools]')),
+      await box(p.locator('[data-sm="sys:Acme storefront"]')),
+      await box(p.locator('.sm-item', { hasText: 'Payments API key' })),
+      await box(p.locator('.sm-acc', { hasText: 'Namecheap' })),
+      await box(p.locator('.sm-legend')),
+      await box(p.locator('[data-guide=sm-prompt]').getByRole('button', { name: 'Copy prompt for another AI' })),
+    ],
+  },
+  {
+    id: 'systems-map-history', vw: 1280, url: '/guide/demo?shot=systems-map-history', vh: 3200,
+    clip: async (p) => pad(await box(p.locator('[data-guide=sm-history]')), 12),
+    marks: async (p) => {
+      const h = p.locator('[data-guide=sm-history]');
+      return [
+        await box(h.getByRole('button', { name: 'Save snapshot' })),
+        await box(h.getByRole('button', { name: 'Add a map from elsewhere' })),
+        await box(h.locator('li').nth(1).locator('div').first().locator('div').first()),
+        await box(p.locator('[data-guide=sm-compare]')),
+        await box(p.locator('[data-guide=sm-diff]')),
+        await box(h.getByRole('button', { name: 'Open file' })),
+        await box(h.getByRole('button', { name: 'Show text' })),
+      ];
+    },
+  },
   {
     id: 'changes', vw: 960, url: '/guide/demo?shot=changes', vh: 1300,
     act: async (p) => {

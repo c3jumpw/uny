@@ -50,6 +50,13 @@ export type SystemsMapData = {
 
 export const NO_SYSTEM = "Not assigned to a system";
 
+// "Expires in 5 days" is counted from when the map was made, so an old
+// snapshot reads as it did on the day, and the page draws the same
+// thing on the server and in the browser.
+export function asOf(data: SystemsMapData): number {
+  return Date.parse(data.generatedAt) || Date.now();
+}
+
 // ---- Shaping ----
 
 type Item =
@@ -80,7 +87,7 @@ function daysUntil(iso: string | null, now: number): number | null {
   return Math.floor((Date.parse(iso) - now) / 86_400_000);
 }
 
-export function shape(data: SystemsMapData, now = Date.now()) {
+export function shape(data: SystemsMapData, now = asOf(data)) {
   const names = new Set<string>();
   for (const c of data.credentials) names.add(c.system?.trim() || NO_SYSTEM);
   for (const d of data.domains) names.add(d.system?.trim() || NO_SYSTEM);
@@ -135,7 +142,7 @@ const LEGEND_H = 72;
 
 export type Placed = { id: string; x: number; y: number; w: number; h: number };
 
-export function layout(data: SystemsMapData, now = Date.now()) {
+export function layout(data: SystemsMapData, now = asOf(data)) {
   const s = shape(data, now);
   const sysBoxes: Array<Placed & { name: string; health: MapHealth; counts: string }> = [];
   const itemBoxes: Array<Placed & { item: Item }> = [];
@@ -241,7 +248,7 @@ export const SYSTEMS_MAP_CSS = `
 .sm-legend .acc{background:var(--surface);border-style:dashed;width:18px}
 `;
 
-export function renderSystemsMapHtml(data: SystemsMapData, now = Date.now()): { html: string; width: number; height: number } {
+export function renderSystemsMapHtml(data: SystemsMapData, now = asOf(data)): { html: string; width: number; height: number } {
   const L = layout(data, now);
   if (!L.items.length) {
     return {
@@ -353,7 +360,7 @@ ${SYSTEMS_MAP_CSS}
 
 // ---- Words: the summary for Claude and the prompt for another AI ----
 
-export function systemsMapText(data: SystemsMapData, now = Date.now()): string {
+export function systemsMapText(data: SystemsMapData, now = asOf(data)): string {
   const s = shape(data, now);
   const lines: string[] = [`Systems map for ${data.workspace.email} (as of ${fmtDate(data.generatedAt)}). No keys are included.`, ""];
   if (!s.systems.length) return lines.concat("Nothing to map yet: no credentials, domains or websites.").join("\n");
@@ -377,7 +384,7 @@ export function systemsMapText(data: SystemsMapData, now = Date.now()): string {
   return lines.join("\n");
 }
 
-export function buildSystemsMapPrompt(data: SystemsMapData, now = Date.now()): string {
+export function buildSystemsMapPrompt(data: SystemsMapData, now = asOf(data)): string {
   return `Draw a clear, friendly diagram of the systems below, for a client or a colleague who isn't technical.
 
 How to draw it:

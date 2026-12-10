@@ -39,7 +39,7 @@
  "overview": {
   "alt": "The Overview page with the top menu and summary cards for subscription, vault, domains, change requests and the guide.",
   "items": [
-   "**Main menu.** Overview, Domains, Team, Vault, Changes, Settings and Help, which opens this getting-started tour and the full guide.",
+   "**Main menu.** Overview, Domains, Team, Vault, Systems map, Changes, Settings and Help, which opens this getting-started tour and the full guide.",
    "**Light / dark.** Switches the whole app between a light and a dark look. Your choice is remembered on this device.",
    "**Your account.** The email you're logged in with.",
    "**Sign out.** Always sign out on shared computers.",
@@ -351,6 +351,30 @@
    "**Each update.** Use the dots or the arrow keys to move between them.",
    "**Everything else.** The full list of updates that apply to you.",
    "**Next, then Got it.** Closing it records that you've seen these, on every device."
+  ]
+ },
+ "systems-map": {
+  "alt": "Systems map: two systems, Acme storefront and Internal CRM, each joined to its website, credentials and domains, which are joined to the accounts behind them, with zoom and export buttons above and a Copy prompt for another AI button below.",
+  "items": [
+   "**Systems map.** In the menu for everyone. It's drawn from your vault, domains and websites, so there's nothing extra to keep up to date.",
+   "**Zoom and export.** Fit the map to the screen or zoom in, then export it as an .html file or a PDF to share.",
+   "**Systems.** Each app or site, in the colour of its worst item. Anything without a system goes under Not assigned: give it one in the vault or on Domains.",
+   "**Credentials, domains and websites.** The coloured edge is the health: green healthy, amber needs attention or expiring soon, red failed, expired or paused, grey not checked yet.",
+   "**Accounts.** The logins behind them, with who owns each one. An account used more than once is shown once, with a line to everything that uses it.",
+   "**Legend.** What the colours, dashed boxes and agency/client labels mean.",
+   "**Copy prompt for another AI.** Paste it into ChatGPT, Claude or another AI to draw the same map in its own style. It has names and dates only, never a key."
+  ]
+ },
+ "systems-map-history": {
+  "alt": "Systems map history: Save snapshot and Add a map from elsewhere buttons, then a list of a saved snapshot, a monthly snapshot with its changes shown, an uploaded picture and pasted notes.",
+  "items": [
+   "**Save snapshot.** Keeps the map as it is now, with an optional label. Do it before a big change.",
+   "**Add a map from elsewhere.** Upload a picture or PDF (up to 10 MB), or paste text, such as a map another AI drew from the prompt.",
+   "**Monthly snapshots.** UnyBase saves one automatically at the start of every month, so the history fills itself in.",
+   "**Compare with now.** Shows what was added, removed or changed since that snapshot. View shows the map as it was that day.",
+   "**What changed.** New and removed credentials, domains and websites, health changes, moves between systems and new renewal dates.",
+   "**Open file.** Opens an uploaded picture or PDF through a link that expires after five minutes. Uploads are kept privately.",
+   "**Show text.** Shows pasted notes. The workspace owner, a super admin or whoever added a snapshot can delete it."
   ]
  }
 }

@@ -26,6 +26,7 @@ const SECTIONS = [
   { id: "add-credential", title: "Adding a credential" },
   { id: "sharing", title: "Sharing with your developer" },
   { id: "domains", title: "Domains" },
+  { id: "systems-map", title: "Systems map" },
   { id: "changes", title: "Change requests" },
   { id: "settings", title: "Settings & access" },
   { id: "billing", title: "Your plan & billing" },
@@ -320,6 +321,10 @@ export default async function GuidePage() {
                     <td>Your API keys, tokens and logins, with health checks and expiry warnings. <a href="#vault" style={{ color: "var(--sky)" }}>More ↓</a></td>
                   </tr>
                   <tr>
+                    <td>Systems map</td>
+                    <td>A picture of how your apps connect to the services and accounts behind them, with a monthly history. <a href="#systems-map" style={{ color: "var(--sky)" }}>More ↓</a></td>
+                  </tr>
+                  <tr>
                     <td>Changes</td>
                     <td>A running list of edits you want made to your site or tools. <a href="#changes" style={{ color: "var(--sky)" }}>More ↓</a></td>
                   </tr>
@@ -504,7 +509,29 @@ export default async function GuidePage() {
           </Section>
 
           {/* ------------------------------------------------------------ */}
-          <Section id="changes" n={7} title="Change requests">
+          <Section id="systems-map" n={7} title="Systems map">
+            <p>
+              The systems map draws each of your apps with the credentials, domains and websites it uses, and the accounts
+              behind them, coloured by health. It&apos;s built from what&apos;s already in your vault and on Domains, so
+              there&apos;s nothing extra to keep up to date: give each credential and domain a system and they&apos;re grouped
+              for you. It never shows a key.
+            </p>
+            <Shot id="systems-map" />
+            <p>
+              Export it as an .html file or a PDF to share, or copy the prompt into another AI (ChatGPT, Claude and so on)
+              to draw the same map in its own style.
+            </p>
+            <Shot id="systems-map-history" />
+            <p>
+              UnyBase saves a snapshot at the start of every month. Save one yourself before a big change, or add a picture,
+              PDF or text made elsewhere. Compare any snapshot with now to see what was added, removed or changed. The
+              history is for the workspace owner and their admins; if a vault was shared with you, the map shows only what
+              was shared.
+            </p>
+          </Section>
+
+          {/* ------------------------------------------------------------ */}
+          <Section id="changes" n={8} title="Change requests">
             <p>
               A <strong>change request</strong> is one edit you want made to your website or a tool — a fix, a
               tweak or something new. Jot them down as you notice them, then send a batch to your developer as
@@ -561,7 +588,7 @@ Please reply with the item numbers as each one is done, and flag anything that n
           </Section>
 
           {/* ------------------------------------------------------------ */}
-          <Section id="settings" n={8} title="Settings & access">
+          <Section id="settings" n={9} title="Settings & access">
             <p>
               Settings is where you let a <strong>technical admin</strong> — usually your agency — look after
               your whole workspace. Use it for people you trust with everything; for anyone else, share
@@ -577,7 +604,7 @@ Please reply with the item numbers as each one is done, and flag anything that n
           </Section>
 
           {/* ------------------------------------------------------------ */}
-          <Section id="billing" n={9} title="Your plan & billing">
+          <Section id="billing" n={10} title="Your plan & billing">
             <div className={s.grid2}>
               <div className={s.tile}>
                 <div className={s.tileTitle}>Your status</div>
@@ -638,7 +665,7 @@ Please reply with the item numbers as each one is done, and flag anything that n
           </Section>
 
           {/* ------------------------------------------------------------ */}
-          <Section id="emails" n={10} title="Emails you'll get">
+          <Section id="emails" n={11} title="Emails you'll get">
             <p>
               You can reply to any of these emails &mdash; replies reach a person at UnyBase.
             </p>
@@ -668,7 +695,7 @@ Please reply with the item numbers as each one is done, and flag anything that n
           </Section>
 
           {/* ------------------------------------------------------------ */}
-          <Section id="faq" n={11} title="Troubleshooting">
+          <Section id="faq" n={12} title="Troubleshooting">
             <div className={s.faq}>
               <details>
                 <summary>I didn&apos;t get the confirmation email</summary>

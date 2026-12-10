@@ -411,6 +411,29 @@ console instead of by logging into their tool.
   never row data. Health checks go through `lib/lookups/health.ts`
   (route and nightly sweep). Available through the Claude connector.
 
+## Phase 18 — Systems map ✅
+
+- Dashboard → Systems map (`/dashboard/systems-map`), for everyone.
+  Draws each workspace's systems, the websites, credentials and domains
+  they use, and the accounts behind them, from the vault, domains and
+  licensed sites (`src/lib/systemsMap.ts`: layout, HTML/SVG drawing,
+  standalone HTML/PDF export, prompt for another AI, text summary,
+  comparison; `src/lib/systemsMapData.ts`: loading). Names, providers,
+  account labels, health and dates only, never keys.
+- Credentials and domains are read as the signed-in person (RLS), so
+  vault-share people see what was shared. Websites and history need
+  full access: owner, super admin (user_roles) or a live technical
+  admin grant.
+- History in `systems_map_snapshots` (RLS: owner, super admin, granted
+  tech admin read; writes through `/api/systems-map` with the service
+  role) and the private bucket `systems-maps` (PNG/JPEG/WebP/PDF, 10 MB,
+  signed upload and 5-minute signed download links). Kinds: manual,
+  monthly (nightly sweep, one per workspace per month, unique index),
+  upload, paste. Compare any map snapshot with now. Migration phase 18,
+  applied.
+- Claude connector tool `get_systems_map` {client?}: the map as text
+  plus changes since the last snapshot, same access as the vault.
+
 ## Phase 5+ (backlog)
 
 - Rebuild `/dashboard/domains` with real domain-management UX.

@@ -130,6 +130,32 @@
      "added": "2026-10-31"
     },
     {
+     "id": "c-systems-map",
+     "shot": "systems-map",
+     "title": "Your systems map",
+     "summary": "A picture of how each of your apps connects to the services and accounts behind it, drawn from your vault, domains and websites. Export it as HTML or PDF, or copy a prompt so another AI can draw it in its own style. Never shows a key.",
+     "routes": [
+      "/dashboard/systems-map"
+     ],
+     "added": "2026-12-09",
+     "link": {
+      "href": "/dashboard/systems-map",
+      "label": "Open Systems map"
+     }
+    },
+    {
+     "id": "c-systems-map-history",
+     "shot": "systems-map-history",
+     "title": "Systems map history",
+     "summary": "A snapshot is saved at the start of every month, and you can save one yourself or add a picture, PDF or text from elsewhere. Compare any snapshot with now to see what changed.",
+     "routes": [],
+     "added": "2026-12-09",
+     "link": {
+      "href": "/dashboard/systems-map",
+      "label": "Open Systems map"
+     }
+    },
+    {
      "id": "c-changes",
      "shot": "changes",
      "title": "Log change requests",

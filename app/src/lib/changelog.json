@@ -994,6 +994,47 @@
     "href": "/dashboard/vault",
     "label": "Open Vault"
    }
+  },
+  {
+   "id": "2026-12-09-systems-map",
+   "date": "2026-12-09",
+   "type": "new",
+   "area": "Systems map",
+   "audiences": [
+    "everyone"
+   ],
+   "title": "See how your systems connect",
+   "summary": "Systems map, in the menu, draws each of your apps with the credentials, domains and websites it uses and the accounts behind them, coloured by health. It's built from what's already in UnyBase, so there's nothing extra to fill in. Export it as HTML or PDF, or copy a prompt so another AI can draw it in its own style. It never shows a key.",
+   "details": [
+    "A snapshot is saved automatically at the start of every month. Save one yourself before a big change, or add a picture, PDF or text made elsewhere.",
+    "Compare any snapshot with now to see what was added, removed or changed.",
+    "The history is for the workspace owner and their admins. If a vault was shared with you, the map shows what was shared."
+   ],
+   "link": {
+    "href": "/dashboard/systems-map",
+    "label": "Open Systems map"
+   },
+   "shot": "systems-map",
+   "tourSteps": [
+    "c-systems-map",
+    "c-systems-map-history"
+   ]
+  },
+  {
+   "id": "2026-12-09-systems-map-claude",
+   "date": "2026-12-09",
+   "type": "improved",
+   "area": "Claude connector",
+   "audiences": [
+    "super_admin",
+    "technical_admin"
+   ],
+   "title": "Claude can read systems maps",
+   "summary": "Through the UnyBase connector, Claude can now get a client's systems map (get_systems_map), with what changed since the last saved snapshot. Same access as the vault: your own workspace and the clients who've granted you access. Names only, never keys.",
+   "link": {
+    "href": "/admin/connector",
+    "label": "Open Claude connector"
+   }
   }
  ]
 }

@@ -10,7 +10,9 @@ import { findLookup, lookupsFor } from "../lookups/catalog";
 import { LookupError, runExplore, runLookup } from "../lookups/run";
 import { DecryptError, contextFor, explorePathForLog, logUse } from "../lookups/service";
 import { providerLabel } from "../integrations";
-import { listCredentials, loadUsable } from "./access";
+import { accessScope, listCredentials, loadUsable } from "./access";
+import { diffMaps, systemsMapText, type SystemsMapData } from "../systemsMap";
+import { loadMapData } from "../systemsMapData";
 import { ToolError, type ToolDeps } from "./mcp";
 
 function failure(e: unknown, provider: string): string {
@@ -75,6 +77,73 @@ export function toolDeps(db: SupabaseClient, user: { id: string; email: string }
     },
 
     backendMap: () => backendMapText(backendMapData as unknown as BackendMap),
+
+    async systemsMap(client) {
+      const scope = await accessScope(db, user.id);
+      let owners: string[];
+      if (scope.all) {
+        const [{ data: c }, { data: d }, { data: s }] = await Promise.all([
+          db.from("integrations").select("workspace_owner_id"),
+          db.from("domains").select("workspace_owner_id"),
+          db.from("licensed_sites_admin").select("owner_id"),
+        ]);
+        owners = Array.from(
+          new Set([
+            user.id,
+            ...((c as Array<{ workspace_owner_id: string }> | null) ?? []).map((r) => r.workspace_owner_id),
+            ...((d as Array<{ workspace_owner_id: string }> | null) ?? []).map((r) => r.workspace_owner_id),
+            ...((s as Array<{ owner_id: string | null }> | null) ?? []).map((r) => r.owner_id).filter((v): v is string => Boolean(v)),
+          ])
+        );
+      } else {
+        owners = Array.from(scope.owners);
+      }
+      const list = await Promise.all(
+        owners.map(async (id) => ({ id, email: id === user.id ? user.email : (await emailFor(id)) ?? "unknown workspace" }))
+      );
+      list.sort((a, b) => a.email.localeCompare(b.email));
+      const listing = (ws: typeof list) => ws.map((w) => `- ${w.email}`).join("\n");
+
+      const want = client?.toLowerCase();
+      let matches = want ? list.filter((w) => w.email.toLowerCase().includes(want)) : list;
+      if (want && !matches.length) {
+        // Not an email: try a system's name.
+        const ids = list.map((w) => w.id);
+        const like = `%${want.replace(/[%_\\]/g, "")}%`;
+        const [{ data: c }, { data: d }] = await Promise.all([
+          db.from("integrations").select("workspace_owner_id").in("workspace_owner_id", ids).ilike("associated_system", like),
+          db.from("domains").select("workspace_owner_id").in("workspace_owner_id", ids).ilike("associated_system", like),
+        ]);
+        const hit = new Set([...((c as Array<{ workspace_owner_id: string }> | null) ?? []), ...((d as Array<{ workspace_owner_id: string }> | null) ?? [])].map((r) => r.workspace_owner_id));
+        matches = list.filter((w) => hit.has(w.id));
+      }
+      if (!matches.length) throw new ToolError(`No workspace you can see matches "${client}". Workspaces you can see:\n${listing(list)}`);
+      if (matches.length > 1) {
+        return `${want ? `${matches.length} workspaces match "${client}"` : `You can see ${matches.length} workspaces`}. Call get_systems_map again with client set to one of:\n${listing(matches)}`;
+      }
+
+      const w = matches[0];
+      const data = await loadMapData(db, w, db);
+      let text = systemsMapText(data);
+      const { data: last } = await db
+        .from("systems_map_snapshots")
+        .select("created_at, kind, label, data")
+        .eq("workspace_owner_id", w.id)
+        .not("data", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const prev = last as { created_at: string; kind: string; label: string | null; data: SystemsMapData } | null;
+      if (prev?.data) {
+        const diff = diffMaps(prev.data, data);
+        const when = prettyDate(prev.created_at.slice(0, 10));
+        const lines = [...diff.added.map((t) => `  + ${t}`), ...diff.removed.map((t) => `  - ${t}`), ...diff.changed.map((t) => `  ~ ${t}`)];
+        text += `\n\nSince the last saved snapshot (${prev.label ?? prev.kind}, ${when}): ${lines.length ? `\n${lines.join("\n")}` : "no changes."}`;
+      } else {
+        text += "\n\nNo snapshot has been saved for this workspace yet.";
+      }
+      return text;
+    },
   };
 }
 

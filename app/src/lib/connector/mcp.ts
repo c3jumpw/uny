@@ -21,7 +21,8 @@ export const INSTRUCTIONS =
   "UnyBase is Unywebs' vault for the API keys behind client apps. Use list_credentials to find a credential and its id, " +
   "then run_lookup to get IDs (ClickUp lists, GitHub repositories, Vercel projects, systeme.io tags, Supabase and Postgres tables), " +
   "or explore_api for one read-only GET to that service. Keys are never returned, nothing can be changed, and every " +
-  "lookup is recorded in the credential's history in UnyBase. get_backend_map describes how UnyBase itself is built.";
+  "lookup is recorded in the credential's history in UnyBase. get_systems_map shows how a client's apps connect to the " +
+  "services and accounts behind them. get_backend_map describes how UnyBase itself is built.";
 
 const META_VERSION = "io.modelcontextprotocol/protocolVersion";
 const META_SERVER = "io.modelcontextprotocol/serverInfo";
@@ -33,6 +34,7 @@ export type ToolDeps = {
   runLookup(credentialId: string, lookupId: string): Promise<LookupTable>;
   explore(credentialId: string, path: string): Promise<ExploreResult>;
   backendMap(): string;
+  systemsMap(client: string | undefined): Promise<string>;
 };
 
 const ALL_LOOKUP_IDS = Object.values(LOOKUPS).flatMap((l) => (l ?? []).map((x) => x.id));
@@ -84,6 +86,18 @@ export const TOOLS = [
       additionalProperties: false,
     },
     annotations: { title: "Read from a service's API", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  {
+    name: "get_systems_map",
+    title: "A client's systems map",
+    description:
+      "How a workspace's apps (systems) connect to the websites, credentials and domains they use and the accounts behind them, with health, renewal dates and what changed since the last saved snapshot. Names only, never keys. Pass client (part of the workspace's email or a system's name); leave it out to list the workspaces you can see.",
+    inputSchema: {
+      type: "object",
+      properties: { client: { type: "string", description: "Part of the workspace owner's email, or a system's name." } },
+      additionalProperties: false,
+    },
+    annotations: { title: "A client's systems map", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "get_backend_map",
@@ -194,6 +208,10 @@ async function callTool(name: string, args: Json, deps: ToolDeps): Promise<Json 
       }
       case "get_backend_map":
         return textResult(deps.backendMap());
+      case "get_systems_map": {
+        const client = typeof args.client === "string" && args.client.trim() ? args.client.trim().slice(0, 200) : undefined;
+        return textResult(await deps.systemsMap(client));
+      }
       default:
         return null;
     }

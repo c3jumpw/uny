@@ -40,6 +40,8 @@ import backendMapData from "@/lib/backendMap.json";
 import type { BackendMap } from "@/lib/backendMapRender";
 import { buildUpdatePrompt } from "@/lib/backendMapPrompt";
 import { BackendMapView, UpdatePromptPanel } from "@/components/BackendMap";
+import { SystemsMapClient, type Snapshot } from "@/components/SystemsMapClient";
+import { mapDataFromRows, type CredRow, type DomainRowLite } from "@/lib/systemsMapData";
 
 const ME = "user-jane";
 const DAY = 86_400_000;
@@ -560,6 +562,61 @@ export default async function GuidePreview({
           events={{}}
           canLookup
           initialLookup={{ id: "i9", table: CLICKUP_LOOKUP }}
+        />
+      </Shell>
+    );
+  }
+
+  if (shot === "systems-map" || shot === "systems-map-history") {
+    // Built from the same sample credentials and domains as the vault and
+    // domains screenshots, through the real data code.
+    const ws = { id: ME, email: "jane@acmestudio.com" };
+    const creds = [...INTEGRATIONS, CLICKUP_CARD] as unknown as CredRow[];
+    const sites = [{ id: "site-1", owner_id: ME, site_name: "Acme storefront", domain: "acmestudio.com", revoked_at: null, effective_status: "active" }];
+    const current = mapDataFromRows(ws, creds, DOMAINS as unknown as DomainRowLite[], sites);
+    const lastMonth = mapDataFromRows(
+      ws,
+      creds
+        .filter((c) => c.name !== "Payments API key")
+        .map((c) => (c.name === "Hosting token" ? { ...c, health_status: "healthy" as const } : c)),
+      DOMAINS as unknown as DomainRowLite[],
+      sites,
+      at(-8)
+    );
+    const month = new Date(at(-8)).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    const snap = (o: Partial<Snapshot> & Pick<Snapshot, "id" | "kind" | "created_at">): Snapshot => ({
+      workspace_owner_id: ME,
+      label: null,
+      data: null,
+      note: null,
+      file_name: null,
+      file_type: null,
+      file_size: null,
+      created_by: ME,
+      created_by_email: "jane@acmestudio.com",
+      period: null,
+      canDelete: true,
+      ...o,
+    });
+    const snapshots: Snapshot[] = [
+      snap({ id: "snap-3", kind: "manual", created_at: at(-2), label: "Before moving the CRM hosting", data: { ...current, generatedAt: at(-2) }, created_by_email: "alex@brightcode.dev" }),
+      snap({ id: "snap-2", kind: "monthly", created_at: at(-8), label: `Monthly snapshot, ${month}`, data: lastMonth, created_by: null, created_by_email: null }),
+      snap({ id: "snap-1", kind: "upload", created_at: at(-20), label: "Drawn by another AI", file_name: "acme-systems.png", file_type: "image/png", file_size: 482_113 }),
+      snap({ id: "snap-0", kind: "paste", created_at: at(-41), label: "Notes from the old developer", note: "Storefront: GitHub → Vercel. Payments by card processor. Database on Supabase." }),
+    ];
+    return (
+      <Shell>
+        <Head
+          title="Systems map"
+          sub="How each of your apps connects to the services and accounts behind it, drawn from your vault, domains and websites. Give each credential and domain a system in the vault to group them here. Never shows a key."
+        />
+        <SystemsMapClient
+          workspaces={[{ id: ME, email: ws.email, full: true }]}
+          workspaceId={ME}
+          current={current}
+          snapshots={snapshots}
+          full
+          initialCompare={shot === "systems-map-history" ? "snap-2" : null}
         />
       </Shell>
     );

@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/dashboard/domains", label: "Domains" },
   { href: "/dashboard/team", label: "Team" },
   { href: "/dashboard/vault", label: "Vault" },
+  { href: "/dashboard/systems-map", label: "Systems map" },
   { href: "/dashboard/changes", label: "Changes" },
   { href: "/dashboard/settings", label: "Settings" },
   { href: "/dashboard/tour", label: "Help" },

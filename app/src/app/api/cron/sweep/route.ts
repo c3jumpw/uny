@@ -11,6 +11,15 @@ import { sendNotification } from "@/lib/email";
 import { getUserRole } from "@/lib/admin";
 import { systemeConfigured } from "@/lib/systeme";
 import { syncAccountWithSysteme } from "@/lib/systemeSync";
+import {
+  CRED_COLUMNS,
+  DOMAIN_COLUMNS,
+  SITE_COLUMNS,
+  mapDataFromRows,
+  type CredRow,
+  type DomainRowLite,
+  type SiteRowLite,
+} from "@/lib/systemsMapData";
 
 // Nightly sweep. This is the piece that makes the rest of the
 // system work unattended:
@@ -31,6 +40,8 @@ import { syncAccountWithSysteme } from "@/lib/systemeSync";
 //   4. Re-sends one confirmation link to signups still unconfirmed
 //      after a day.
 //   5. Manual trials: reminders to the prospect, alerts to admins.
+//   6. Systems map: one automatic snapshot per workspace per calendar
+//      month, so the history fills itself in.
 //
 // Auth: Vercel Cron sends CRON_SECRET as a bearer token. Without
 // a matching secret the route refuses, so the endpoint being
@@ -89,6 +100,7 @@ export async function GET(req: NextRequest) {
     trial_alerts: 0,
     billing_synced: 0,
     billing_changes: [] as string[],
+    maps_saved: 0,
     errors: [] as string[],
   };
 
@@ -509,6 +521,51 @@ export async function GET(req: NextRequest) {
     }
   } catch (e) {
     summary.errors.push(`trials: ${e instanceof Error ? e.message : "unknown"}`);
+  }
+
+  // ---------------------------------------------------------------
+  // 6. Monthly systems map snapshot
+  //
+  // The first run of each month saves every workspace's map as it
+  // stands, if it has anything to map. One per workspace per month
+  // (a unique index on workspace + 'YYYY-MM' makes a double-fired
+  // cron harmless). Names, providers and dates only, never keys.
+  // ---------------------------------------------------------------
+  try {
+    const period = today.slice(0, 7);
+    const [{ data: c }, { data: d }, { data: s }, { data: done }] = await Promise.all([
+      supabase.from("integrations").select(CRED_COLUMNS),
+      supabase.from("domains").select(DOMAIN_COLUMNS),
+      supabase.from("licensed_sites_admin").select(SITE_COLUMNS),
+      supabase.from("systems_map_snapshots").select("workspace_owner_id").eq("kind", "monthly").eq("period", period),
+    ]);
+    const creds = (c as CredRow[] | null) ?? [];
+    const doms = (d as DomainRowLite[] | null) ?? [];
+    const sites = (s as SiteRowLite[] | null) ?? [];
+    const already = new Set(((done as Array<{ workspace_owner_id: string }> | null) ?? []).map((r) => r.workspace_owner_id));
+    const owners = new Set<string>([
+      ...creds.map((r) => r.workspace_owner_id),
+      ...doms.map((r) => r.workspace_owner_id),
+      ...sites.map((r) => r.owner_id).filter((v): v is string => Boolean(v)),
+    ]);
+    for (const owner of owners) {
+      if (already.has(owner)) continue;
+      const { data: em } = await supabase.rpc("email_for_user", { p_user: owner });
+      if (typeof em !== "string") continue;
+      const data = mapDataFromRows({ id: owner, email: em }, creds, doms, sites);
+      if (!data.credentials.length && !data.domains.length && !data.sites.filter((x) => !x.revoked).length) continue;
+      const { error } = await supabase.from("systems_map_snapshots").insert({
+        workspace_owner_id: owner,
+        kind: "monthly",
+        period,
+        label: `Monthly snapshot, ${new Date(`${period}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}`,
+        data,
+      });
+      if (!error) summary.maps_saved += 1;
+      else if (error.code !== "23505") summary.errors.push(`systems map ${em}: ${error.message}`);
+    }
+  } catch (e) {
+    summary.errors.push(`systems map: ${e instanceof Error ? e.message : "unknown"}`);
   }
 
   console.log("[sweep]", JSON.stringify(summary));
