@@ -65,7 +65,7 @@ export function DashboardNav({
           <Image src="/logo.png" alt="UnyBase" width={120} height={24} priority />
         </Link>
 
-        <nav className="dash-links" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <nav className="dash-links" style={{ display: "flex", alignItems: "center", gap: 4 }}>
           {LINKS.map((l) => {
             const active =
               l.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(l.href);
@@ -74,7 +74,7 @@ export function DashboardNav({
                 key={l.href}
                 href={l.href}
                 style={{
-                  padding: "8px 12px",
+                  padding: "8px 10px",
                   borderRadius: 8,
                   fontSize: "0.9rem",
                   color: active ? "var(--paper)" : "var(--paper-dim)",
@@ -90,7 +90,7 @@ export function DashboardNav({
             <Link
               href="/admin"
               style={{
-                padding: "8px 12px",
+                padding: "8px 10px",
                 borderRadius: 8,
                 fontSize: "0.9rem",
                 color: "var(--amber)",

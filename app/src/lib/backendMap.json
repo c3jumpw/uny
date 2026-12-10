@@ -4,7 +4,7 @@
     "title": "UnyBase backend map",
     "summary": "One Next.js app on Vercel talks to one shared Supabase project. systeme.io takes the payments and tells the app by webhook. A nightly sweep at 07:00 UTC re-checks everything, because systeme.io sends nothing for renewals or failed payments.",
     "checkedOn": "2026-12-09",
-    "commit": "e5d55b0",
+    "commit": "5ac6879",
     "liveSources": ["Vercel projects, domains, deployments and setting names", "Supabase tables, functions, triggers, buckets and extensions"]
   },
   "canvas": { "w": 1920, "h": 1524 },

@@ -574,16 +574,22 @@ export default async function GuidePreview({
     const creds = [...INTEGRATIONS, CLICKUP_CARD] as unknown as CredRow[];
     const sites = [{ id: "site-1", owner_id: ME, site_name: "Acme storefront", domain: "acmestudio.com", revoked_at: null, effective_status: "active" }];
     const current = mapDataFromRows(ws, creds, DOMAINS as unknown as DomainRowLite[], sites);
+    // Last month's snapshot, taken on the 1st: the payments key still
+    // worked, an old newsletter key was still there, and the ClickUp
+    // token hadn't been added yet.
+    const now = new Date();
+    const firstOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 7)).toISOString();
+    const oldKey = { ...creds[0], id: "old-newsletter", name: "Old newsletter key", integration_type: "custom", custom_provider_name: "Mailchimp", expires_at: null } as CredRow;
     const lastMonth = mapDataFromRows(
       ws,
-      creds
-        .filter((c) => c.name !== "Payments API key")
-        .map((c) => (c.name === "Hosting token" ? { ...c, health_status: "healthy" as const } : c)),
+      [...creds.filter((c) => c.id !== CLICKUP_CARD.id), oldKey].map((c) =>
+        c.name === "Payments API key" ? { ...c, health_status: "healthy" as const } : c
+      ),
       DOMAINS as unknown as DomainRowLite[],
       sites,
-      at(-8)
+      firstOfMonth
     );
-    const month = new Date(at(-8)).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    const month = new Date(firstOfMonth).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
     const snap = (o: Partial<Snapshot> & Pick<Snapshot, "id" | "kind" | "created_at">): Snapshot => ({
       workspace_owner_id: ME,
       label: null,
@@ -600,7 +606,7 @@ export default async function GuidePreview({
     });
     const snapshots: Snapshot[] = [
       snap({ id: "snap-3", kind: "manual", created_at: at(-2), label: "Before moving the CRM hosting", data: { ...current, generatedAt: at(-2) }, created_by_email: "alex@brightcode.dev" }),
-      snap({ id: "snap-2", kind: "monthly", created_at: at(-8), label: `Monthly snapshot, ${month}`, data: lastMonth, created_by: null, created_by_email: null }),
+      snap({ id: "snap-2", kind: "monthly", created_at: firstOfMonth, label: `Monthly snapshot, ${month}`, data: lastMonth, created_by: null, created_by_email: null }),
       snap({ id: "snap-1", kind: "upload", created_at: at(-20), label: "Drawn by another AI", file_name: "acme-systems.png", file_type: "image/png", file_size: 482_113 }),
       snap({ id: "snap-0", kind: "paste", created_at: at(-41), label: "Notes from the old developer", note: "Storefront: GitHub → Vercel. Payments by card processor. Database on Supabase." }),
     ];

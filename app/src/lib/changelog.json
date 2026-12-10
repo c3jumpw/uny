@@ -1035,6 +1035,17 @@
     "href": "/admin/connector",
     "label": "Open Claude connector"
    }
+  },
+  {
+   "id": "2026-12-09-menu-fit",
+   "date": "2026-12-09",
+   "type": "fixed",
+   "area": "Dashboard",
+   "audiences": [
+    "everyone"
+   ],
+   "title": "Menu fits on smaller laptop screens",
+   "summary": "On screens narrower than a typical laptop, the menu now moves to its own row under the logo instead of squeezing items onto two lines."
   }
  ]
 }
