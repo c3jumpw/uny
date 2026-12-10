@@ -491,7 +491,7 @@ export function SystemsMapClient({
 
           {snapshots.length === 0 ? (
             <p style={{ margin: "16px 0 0", fontSize: "0.9rem", color: "var(--paper-dim)" }}>
-              Nothing saved yet. The first monthly snapshot is taken at the start of next month.
+              Nothing saved yet. UnyBase saves one automatically each month, or save one now to start the history.
             </p>
           ) : (
             <ul style={{ listStyle: "none", margin: "14px 0 0", padding: 0 }}>
